@@ -1,0 +1,18 @@
+| Workload | Measurement | Upstream rank-local DLO | Candidate on-demand AdaLN | Candidate prefill |
+| --- | --- | ---: | ---: | ---: |
+| Text-to-image | First request (s) | 49.345 | 18.878 | 6.757 |
+| Text-to-image | Warm P50 (s) | 50.965 | 5.821 | 5.888 |
+| Text-to-image | Warm max (s) | 51.029 | 5.900 | 5.901 |
+| Single-reference editing | First request (s) | 53.521 | 10.345 | 6.897 |
+| Single-reference editing | Warm P50 (s) | 55.901 | 6.152 | 6.108 |
+| Single-reference editing | Warm max (s) | 59.729 | 6.655 | 6.191 |
+| Both | Peak sampled VRAM (GiB) | 9.80 | 9.28 | 8.96 |
+t2i 42 all arms pixel-identical
+t2i 43 all arms pixel-identical
+t2i 44 all arms pixel-identical
+edit 42 upstream-to-prefill SSIM=0.996856 PSNR=53.77 dB
+edit 42 lazy-to-prefill SSIM=0.996856 PSNR=53.77 dB
+edit 43 upstream-to-prefill SSIM=0.996645 PSNR=52.97 dB
+edit 43 lazy-to-prefill SSIM=0.996645 PSNR=52.97 dB
+edit 44 upstream-to-prefill SSIM=0.996683 PSNR=53.80 dB
+edit 44 lazy-to-prefill SSIM=0.996683 PSNR=53.80 dB
