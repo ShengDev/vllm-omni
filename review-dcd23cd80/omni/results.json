@@ -1,0 +1,72 @@
+{
+  "t2i": {
+    "first": {
+      "seconds": 7.3094367608428,
+      "rgb_sha256": "68e7289db93c841ee4327cdb82f161ed8dd868dac3dac8cf20ee2bb901685d31",
+      "seed": 42,
+      "prompt": "A red bicycle on an empty city street at dawn."
+    },
+    "second": {
+      "seconds": 5.938191428780556,
+      "rgb_sha256": "68e7289db93c841ee4327cdb82f161ed8dd868dac3dac8cf20ee2bb901685d31",
+      "seed": 42,
+      "prompt": "A red bicycle on an empty city street at dawn."
+    },
+    "measured": [
+      {
+        "seconds": 5.792914455756545,
+        "rgb_sha256": "68e7289db93c841ee4327cdb82f161ed8dd868dac3dac8cf20ee2bb901685d31",
+        "seed": 42,
+        "prompt": "A red bicycle on an empty city street at dawn."
+      },
+      {
+        "seconds": 5.800261255353689,
+        "rgb_sha256": "54dfa2fd16143771c11ab05fa79f3a0050fe901c7799c3110f28561e1c207107",
+        "seed": 43,
+        "prompt": "A cup of tea on a stone table beside a window."
+      },
+      {
+        "seconds": 5.915490161627531,
+        "rgb_sha256": "c60d56b5e781bbf7aa4930c878a19605ad3cbaaaa90f75d9b8094638a6dbdf99",
+        "seed": 44,
+        "prompt": "A paper boat floating on a still woodland pond."
+      }
+    ],
+    "mean": 5.836221957579255
+  },
+  "edit": {
+    "first": {
+      "seconds": 6.993979575112462,
+      "rgb_sha256": "e8d7a2bf95489c1044b828719d87ea963a03318fbd08874f68be0a3e0c2a500c",
+      "seed": 42,
+      "prompt": "<Picture 1> Change the orange circle to yellow."
+    },
+    "second": {
+      "seconds": 6.197392821311951,
+      "rgb_sha256": "e8d7a2bf95489c1044b828719d87ea963a03318fbd08874f68be0a3e0c2a500c",
+      "seed": 42,
+      "prompt": "<Picture 1> Change the orange circle to yellow."
+    },
+    "measured": [
+      {
+        "seconds": 6.081637546420097,
+        "rgb_sha256": "e8d7a2bf95489c1044b828719d87ea963a03318fbd08874f68be0a3e0c2a500c",
+        "seed": 42,
+        "prompt": "<Picture 1> Change the orange circle to yellow."
+      },
+      {
+        "seconds": 6.0979935470968485,
+        "rgb_sha256": "40e09fa3528136b3513b50180cbe7c7a0b6c52eb00117cd75fc6349d342427f3",
+        "seed": 43,
+        "prompt": "<Picture 1> Change the square to dark green."
+      },
+      {
+        "seconds": 6.092901648953557,
+        "rgb_sha256": "53675ff599e93cf1242f3a9cef06b305515d0da4d5578ac0166fd6778b6d0844",
+        "seed": 44,
+        "prompt": "<Picture 1> Make the background pale gray."
+      }
+    ],
+    "mean": 6.090844247490168
+  }
+}
