@@ -1,0 +1,41 @@
+[AdaLNPlanProbe] mode=after steps=2 device_hashes=0 host_hashes=2 prefill_ms=10864.382
+[AdaLNPlanProbe] mode=before steps=0 device_hashes=12 host_hashes=0 prefill_ms=767.894
+(DiffusionWorker pid=3752438) INFO 12-08 19:50:01 [stats.py:1058] [OmniTiming] req=img_gen-81c5624ad057f679-b36ea501 total=6.87s engine=6.87s stages=[0:6.87s]
+[AdaLNPlanProbe] mode=after steps=6 device_hashes=0 host_hashes=6 prefill_ms=5.046
+(DiffusionWorker pid=3752438) INFO 12-08 19:50:07 [stats.py:1058] [OmniTiming] req=img_gen-873d0c8539842297-84aff71b total=5.93s engine=5.93s stages=[0:5.93s]
+[AdaLNPlanProbe] mode=before steps=0 device_hashes=12 host_hashes=0 prefill_ms=5.088
+(DiffusionWorker pid=3752438) INFO 12-08 19:50:13 [stats.py:1058] [OmniTiming] req=img_gen-8bb9f695e23ac524-ae716239 total=5.90s engine=5.90s stages=[0:5.90s]
+[AdaLNPlanProbe] mode=after steps=6 device_hashes=0 host_hashes=6 prefill_ms=4.629
+(DiffusionWorker pid=3752438) INFO 12-08 19:50:19 [stats.py:1058] [OmniTiming] req=img_gen-a3139d0c0e3c1b0d-8ff528cf total=5.93s engine=5.93s stages=[0:5.93s]
+[AdaLNPlanProbe] mode=before steps=0 device_hashes=12 host_hashes=0 prefill_ms=4.738
+(DiffusionWorker pid=3752438) INFO 12-08 19:50:25 [stats.py:1058] [OmniTiming] req=img_gen-82a0bf0320938073-baa975cc total=5.92s engine=5.92s stages=[0:5.92s]
+[AdaLNPlanProbe] mode=after steps=6 device_hashes=0 host_hashes=6 prefill_ms=4.662
+(DiffusionWorker pid=3752438) INFO 12-08 19:50:31 [stats.py:1058] [OmniTiming] req=img_gen-bead6212fb24ec8d-8a97d831 total=6.03s engine=6.03s stages=[0:6.03s]
+[AdaLNPlanProbe] mode=after steps=6 device_hashes=0 host_hashes=6 prefill_ms=4.619
+(DiffusionWorker pid=3752438) INFO 12-08 19:50:37 [stats.py:1058] [OmniTiming] req=img_gen-9bece99038632444-a64c9d41 total=5.91s engine=5.91s stages=[0:5.91s]
+[AdaLNPlanProbe] mode=before steps=0 device_hashes=12 host_hashes=0 prefill_ms=4.914
+(DiffusionWorker pid=3752438) INFO 12-08 19:50:43 [stats.py:1058] [OmniTiming] req=img_gen-92068723331af3d9-a6698eb7 total=5.91s engine=5.91s stages=[0:5.91s]
+[AdaLNPlanProbe] mode=before steps=0 device_hashes=12 host_hashes=0 prefill_ms=4.771
+(DiffusionWorker pid=3752438) INFO 12-08 19:50:49 [stats.py:1058] [OmniTiming] req=img_gen-aec90fcc317959d8-bcc04e68 total=6.02s engine=6.02s stages=[0:6.02s]
+[AdaLNPlanProbe] mode=after steps=6 device_hashes=0 host_hashes=6 prefill_ms=4.555
+(DiffusionWorker pid=3752438) INFO 12-08 19:50:56 [stats.py:1058] [OmniTiming] req=img_gen-944f8cd8e8f1aa4a-95f0db18 total=6.00s engine=6.00s stages=[0:6.00s]
+[AdaLNPlanProbe] mode=before steps=0 device_hashes=12 host_hashes=0 prefill_ms=604.109
+(DiffusionWorker pid=3752438) INFO 12-08 19:51:04 [stats.py:1058] [OmniTiming] req=img_edit-b725143eb9f0ce40-929142ef total=7.71s engine=7.71s stages=[0:7.70s]
+[AdaLNPlanProbe] mode=after steps=6 device_hashes=0 host_hashes=6 prefill_ms=4.789
+(DiffusionWorker pid=3752438) INFO 12-08 19:51:10 [stats.py:1058] [OmniTiming] req=img_edit-88b9c5dea46f7dc8-b3a4bf0e total=6.38s engine=6.38s stages=[0:6.38s]
+[AdaLNPlanProbe] mode=before steps=0 device_hashes=12 host_hashes=0 prefill_ms=4.949
+(DiffusionWorker pid=3752438) INFO 12-08 19:51:17 [stats.py:1058] [OmniTiming] req=img_edit-960179bb00451bae-a8747db7 total=6.30s engine=6.30s stages=[0:6.30s]
+[AdaLNPlanProbe] mode=after steps=6 device_hashes=0 host_hashes=6 prefill_ms=5.094
+(DiffusionWorker pid=3752438) INFO 12-08 19:51:23 [stats.py:1058] [OmniTiming] req=img_edit-885d35d616b75aa9-8d7cc3aa total=6.30s engine=6.30s stages=[0:6.30s]
+[AdaLNPlanProbe] mode=before steps=0 device_hashes=12 host_hashes=0 prefill_ms=5.098
+(DiffusionWorker pid=3752438) INFO 12-08 19:51:30 [stats.py:1058] [OmniTiming] req=img_edit-932d3ebc726b9081-b553a438 total=6.24s engine=6.24s stages=[0:6.24s]
+[AdaLNPlanProbe] mode=after steps=6 device_hashes=0 host_hashes=6 prefill_ms=5.134
+(DiffusionWorker pid=3752438) INFO 12-08 19:51:36 [stats.py:1058] [OmniTiming] req=img_edit-bd7fcc5c789ec118-add66ba9 total=6.27s engine=6.27s stages=[0:6.27s]
+[AdaLNPlanProbe] mode=after steps=6 device_hashes=0 host_hashes=6 prefill_ms=15.641
+(DiffusionWorker pid=3752438) INFO 12-08 19:51:43 [stats.py:1058] [OmniTiming] req=img_edit-8a37fb5d4f80027b-aed3d553 total=6.47s engine=6.47s stages=[0:6.47s]
+[AdaLNPlanProbe] mode=before steps=0 device_hashes=12 host_hashes=0 prefill_ms=5.258
+(DiffusionWorker pid=3752438) INFO 12-08 19:51:49 [stats.py:1058] [OmniTiming] req=img_edit-80161515dad69fd8-889f5474 total=6.31s engine=6.31s stages=[0:6.31s]
+[AdaLNPlanProbe] mode=before steps=0 device_hashes=12 host_hashes=0 prefill_ms=5.627
+(DiffusionWorker pid=3752438) INFO 12-08 19:51:56 [stats.py:1058] [OmniTiming] req=img_edit-83b7057b96253859-9e1e668e total=6.34s engine=6.34s stages=[0:6.34s]
+[AdaLNPlanProbe] mode=after steps=6 device_hashes=0 host_hashes=6 prefill_ms=4.774
+(DiffusionWorker pid=3752438) INFO 12-08 19:52:03 [stats.py:1058] [OmniTiming] req=img_edit-9d019c061fb867cf-9161d77b total=6.95s engine=6.95s stages=[0:6.95s]

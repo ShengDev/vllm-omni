@@ -1,0 +1,11 @@
+| Workload | HTTP P50 before (s) | HTTP P50 after (s) | Paired median saving (ms) | Engine P50 before (s) | Engine P50 after (s) | Prefill P50 before (ms) | Prefill P50 after (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| t2i | 5.972 | 6.054 | +11.4 | 5.920 | 6.000 | 4.77 | 4.62 |
+| edit | 6.393 | 6.540 | -116.5 | 6.310 | 6.470 | 5.26 | 5.13 |
+
+t2i: 3/3 matched RGB hashes. After faster in 2/3 pairs.
+  after: 6 prepared steps / 0 GPU-tensor hashes / 6 CPU-tensor hashes for 3 requests.
+  before: 0 prepared steps / 12 GPU-tensor hashes / 0 CPU-tensor hashes for 3 requests.
+edit: 3/3 matched RGB hashes. After faster in 0/3 pairs.
+  after: 6 prepared steps / 0 GPU-tensor hashes / 6 CPU-tensor hashes for 3 requests.
+  before: 0 prepared steps / 12 GPU-tensor hashes / 0 CPU-tensor hashes for 3 requests.
