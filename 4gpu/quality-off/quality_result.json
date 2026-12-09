@@ -1,0 +1,41 @@
+{
+  "cases": [
+    {
+      "id": "t2i_seed42",
+      "task": "t2i",
+      "latency_s": 1.0787,
+      "rgb_sha256": "574768c5574d99b79c2a90564953ebb224f72d00e1f0ce30c940b49f8b5f3fba",
+      "mean": 118.10249161720276,
+      "std": 85.16924251327272,
+      "png": "t2i_seed42.png"
+    },
+    {
+      "id": "t2i_seed43",
+      "task": "t2i",
+      "latency_s": 0.8243,
+      "rgb_sha256": "f93018c25870f522f89df2306188f1f36435f9cf7c6fd91de1e92167d470ee67",
+      "mean": 121.88613430658977,
+      "std": 80.3796936252481,
+      "png": "t2i_seed43.png"
+    },
+    {
+      "id": "edit_seed42",
+      "task": "edit",
+      "latency_s": 1.3457,
+      "rgb_sha256": "30030da959d03123e6bb770b9fa52af08616d3b92646800d25fd18a998eee68f",
+      "mean": 132.94740422566733,
+      "std": 64.11450477863592,
+      "png": "edit_seed42.png"
+    },
+    {
+      "id": "edit_seed43",
+      "task": "edit",
+      "latency_s": 1.3398,
+      "rgb_sha256": "4fd85432a45638c59137d1c63d458a95787efcaf94d1bb706229f6a9b57bfc92",
+      "mean": 124.24394273757935,
+      "std": 57.39969408835409,
+      "png": "edit_seed43.png"
+    }
+  ],
+  "passed": true
+}

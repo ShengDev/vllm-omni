@@ -1,0 +1,327 @@
+{
+  "date": "20261210-045745",
+  "endpoint_type": "/v1/images/generations",
+  "backend": "/v1/images/generations",
+  "label": null,
+  "model_id": "MiniMaxAI/MiniMax-H3-Image",
+  "tokenizer_id": "gpt2",
+  "num_prompts": 10,
+  "request_rate": "inf",
+  "burstiness": 1.0,
+  "max_concurrency": 1,
+  "duration": 8.590543711557984,
+  "completed": 10,
+  "failed": 0,
+  "total_input_tokens": 320,
+  "total_output_tokens": 0,
+  "request_throughput": 1.1640706730291925,
+  "request_goodput": null,
+  "output_throughput": 0.0,
+  "total_token_throughput": 37.25026153693416,
+  "total_audio_duration_s": 0.0,
+  "total_audio_frames": 0,
+  "audio_throughput": 0.0,
+  "total_images": 10,
+  "image_throughput": 1.1640706730291925,
+  "average_pixels_per_image": 4194304.0,
+  "mean_denoise_step_latency_ms": 126.27374570195875,
+  "total_video_duration_s": 0,
+  "total_video_frames": 0,
+  "video_throughput": 0.0,
+  "mean_video_rtf": 0.0,
+  "median_video_rtf": 0.0,
+  "percentiles_video_rtf": [
+    [
+      99.0,
+      0.0
+    ]
+  ],
+  "mean_video_generation_ms": 0.0,
+  "median_video_generation_ms": 0.0,
+  "percentiles_video_generation_ms": [
+    [
+      99.0,
+      0.0
+    ]
+  ],
+  "mean_peak_memory_mb": 32364.0,
+  "median_peak_memory_mb": 32364.0,
+  "percentiles_peak_memory_mb": [
+    [
+      99.0,
+      32364.0
+    ]
+  ],
+  "stage_durations_mean": {
+    "queue_wait_ms": 0.4608733579516411
+  },
+  "stage_durations_p50": {
+    "queue_wait_ms": 0.4569338634610176
+  },
+  "stage_durations_p99": {
+    "queue_wait_ms": 0.5266237445175648
+  },
+  "max_output_tokens_per_s": 0.0,
+  "max_concurrent_requests": 3,
+  "rtfx": 0.0,
+  "num_ttft_samples": 10,
+  "num_tpot_samples": 0,
+  "num_itl_samples": 0,
+  "num_audio_ttfp_samples": 0,
+  "num_audio_rtf_samples": 0,
+  "benchmark_end_time": "2026-12-10T04:57:45.980721",
+  "request_cached_tokens": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "request_latencies_s": [
+    0.8179029040038586,
+    0.8740083910524845,
+    0.8090080469846725,
+    1.0193428713828325,
+    0.8049042951315641,
+    0.8148955870419741,
+    0.8085118774324656,
+    0.8085284139961004,
+    0.8189356811344624,
+    0.8141252622008324
+  ],
+  "request_audio_ttfp_s": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "timed_out_requests": 0,
+  "cancelled_after_timeout_requests": 0,
+  "request_stage_metrics": [
+    {
+      "0": {
+        "num_tokens_out": 0,
+        "finish_reason": null,
+        "audio_frames": 0,
+        "audio_duration_s": 0.0,
+        "stage_gen_time_ms": 725.4278846085072,
+        "rx_transfer_bytes": 0,
+        "rx_decode_time_ms": 0.0,
+        "rx_in_flight_time_ms": 0.0,
+        "scheduler_queue_wait_ms": 0.1501273363828659,
+        "orchestrator_dispatch_wait_ms": 0.05018152296543121,
+        "orchestrator_dispatch_wait_max_ms": 0.05018152296543121,
+        "orchestrator_dispatch_batches": 1,
+        "pipeline_timings": {
+          "queue_wait_ms": 0.42773038148880005
+        }
+      }
+    },
+    {
+      "0": {
+        "num_tokens_out": 0,
+        "finish_reason": null,
+        "audio_frames": 0,
+        "audio_duration_s": 0.0,
+        "stage_gen_time_ms": 790.4600854963064,
+        "rx_transfer_bytes": 0,
+        "rx_decode_time_ms": 0.0,
+        "rx_in_flight_time_ms": 0.0,
+        "scheduler_queue_wait_ms": 0.1109391450881958,
+        "orchestrator_dispatch_wait_ms": 0.050768256187438965,
+        "orchestrator_dispatch_wait_max_ms": 0.050768256187438965,
+        "orchestrator_dispatch_batches": 1,
+        "pipeline_timings": {
+          "queue_wait_ms": 0.4133526235818863
+        }
+      }
+    },
+    {
+      "0": {
+        "num_tokens_out": 0,
+        "finish_reason": null,
+        "audio_frames": 0,
+        "audio_duration_s": 0.0,
+        "stage_gen_time_ms": 728.4613493829966,
+        "rx_transfer_bytes": 0,
+        "rx_decode_time_ms": 0.0,
+        "rx_in_flight_time_ms": 0.0,
+        "scheduler_queue_wait_ms": 0.19959919154644012,
+        "orchestrator_dispatch_wait_ms": 0.049272552132606506,
+        "orchestrator_dispatch_wait_max_ms": 0.049272552132606506,
+        "orchestrator_dispatch_batches": 1,
+        "pipeline_timings": {
+          "queue_wait_ms": 0.4121679812669754
+        }
+      }
+    },
+    {
+      "0": {
+        "num_tokens_out": 0,
+        "finish_reason": null,
+        "audio_frames": 0,
+        "audio_duration_s": 0.0,
+        "stage_gen_time_ms": 936.8610996752977,
+        "rx_transfer_bytes": 0,
+        "rx_decode_time_ms": 0.0,
+        "rx_in_flight_time_ms": 0.0,
+        "scheduler_queue_wait_ms": 0.1519676297903061,
+        "orchestrator_dispatch_wait_ms": 0.05401112139225006,
+        "orchestrator_dispatch_wait_max_ms": 0.05401112139225006,
+        "orchestrator_dispatch_batches": 1,
+        "pipeline_timings": {
+          "queue_wait_ms": 0.4951227456331253
+        }
+      }
+    },
+    {
+      "0": {
+        "num_tokens_out": 0,
+        "finish_reason": null,
+        "audio_frames": 0,
+        "audio_duration_s": 0.0,
+        "stage_gen_time_ms": 726.4414206147194,
+        "rx_transfer_bytes": 0,
+        "rx_decode_time_ms": 0.0,
+        "rx_in_flight_time_ms": 0.0,
+        "scheduler_queue_wait_ms": 0.23084133863449097,
+        "orchestrator_dispatch_wait_ms": 0.04737637937068939,
+        "orchestrator_dispatch_wait_max_ms": 0.04737637937068939,
+        "orchestrator_dispatch_batches": 1,
+        "pipeline_timings": {
+          "queue_wait_ms": 0.45779719948768616
+        }
+      }
+    },
+    {
+      "0": {
+        "num_tokens_out": 0,
+        "finish_reason": null,
+        "audio_frames": 0,
+        "audio_duration_s": 0.0,
+        "stage_gen_time_ms": 733.9716404676437,
+        "rx_transfer_bytes": 0,
+        "rx_decode_time_ms": 0.0,
+        "rx_in_flight_time_ms": 0.0,
+        "scheduler_queue_wait_ms": 0.19360706210136414,
+        "orchestrator_dispatch_wait_ms": 0.10370835661888123,
+        "orchestrator_dispatch_wait_max_ms": 0.10370835661888123,
+        "orchestrator_dispatch_batches": 1,
+        "pipeline_timings": {
+          "queue_wait_ms": 0.45607052743434906
+        }
+      }
+    },
+    {
+      "0": {
+        "num_tokens_out": 0,
+        "finish_reason": null,
+        "audio_frames": 0,
+        "audio_duration_s": 0.0,
+        "stage_gen_time_ms": 728.664219379425,
+        "rx_transfer_bytes": 0,
+        "rx_decode_time_ms": 0.0,
+        "rx_in_flight_time_ms": 0.0,
+        "scheduler_queue_wait_ms": 0.16214139759540558,
+        "orchestrator_dispatch_wait_ms": 0.04641525447368622,
+        "orchestrator_dispatch_wait_max_ms": 0.04641525447368622,
+        "orchestrator_dispatch_batches": 1,
+        "pipeline_timings": {
+          "queue_wait_ms": 0.5282945930957794
+        }
+      }
+    },
+    {
+      "0": {
+        "num_tokens_out": 0,
+        "finish_reason": null,
+        "audio_frames": 0,
+        "audio_duration_s": 0.0,
+        "stage_gen_time_ms": 729.8222240060568,
+        "rx_transfer_bytes": 0,
+        "rx_decode_time_ms": 0.0,
+        "rx_in_flight_time_ms": 0.0,
+        "scheduler_queue_wait_ms": 0.16507506370544434,
+        "orchestrator_dispatch_wait_ms": 0.0511612743139267,
+        "orchestrator_dispatch_wait_max_ms": 0.0511612743139267,
+        "orchestrator_dispatch_batches": 1,
+        "pipeline_timings": {
+          "queue_wait_ms": 0.4222039133310318
+        }
+      }
+    },
+    {
+      "0": {
+        "num_tokens_out": 0,
+        "finish_reason": null,
+        "audio_frames": 0,
+        "audio_duration_s": 0.0,
+        "stage_gen_time_ms": 739.713117480278,
+        "rx_transfer_bytes": 0,
+        "rx_decode_time_ms": 0.0,
+        "rx_in_flight_time_ms": 0.0,
+        "scheduler_queue_wait_ms": 0.2023298293352127,
+        "orchestrator_dispatch_wait_ms": 0.058008357882499695,
+        "orchestrator_dispatch_wait_max_ms": 0.058008357882499695,
+        "orchestrator_dispatch_batches": 1,
+        "pipeline_timings": {
+          "queue_wait_ms": 0.5097296088933945
+        }
+      }
+    },
+    {
+      "0": {
+        "num_tokens_out": 0,
+        "finish_reason": null,
+        "audio_frames": 0,
+        "audio_duration_s": 0.0,
+        "stage_gen_time_ms": 736.6017010062933,
+        "rx_transfer_bytes": 0,
+        "rx_decode_time_ms": 0.0,
+        "rx_in_flight_time_ms": 0.0,
+        "scheduler_queue_wait_ms": 0.25385990738868713,
+        "orchestrator_dispatch_wait_ms": 0.05521252751350403,
+        "orchestrator_dispatch_wait_max_ms": 0.05521252751350403,
+        "orchestrator_dispatch_batches": 1,
+        "pipeline_timings": {
+          "queue_wait_ms": 0.4862640053033829
+        }
+      }
+    }
+  ],
+  "request_audio_metrics": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "request_count": 10,
+  "successful_audio_requests": 0,
+  "mean_e2el_ms": 839.0163330361247,
+  "median_e2el_ms": 814.5104246214032,
+  "p99_e2el_ms": 1006.2627681531011,
+  "baseline": {},
+  "random_input_len": 32,
+  "random_output_len": 1,
+  "Hardware": "L20X",
+  "branch": "",
+  "test_name": "test_minimax_h3_image_tp4",
+  "name": "t2i_2048x2048_steps6"
+}

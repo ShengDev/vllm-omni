@@ -1,0 +1,50 @@
+[
+  {
+    "task": "t2i",
+    "concurrency": 1,
+    "requests": 10,
+    "omni_p50_ms": 4862.164239399135,
+    "sglang_p50_ms": 5455.164996907115,
+    "omni_p99_ms": 5121.93000510335,
+    "sglang_p99_ms": 5477.274817302823,
+    "omni_images_per_s": 0.20336729072602616,
+    "sglang_images_per_s": 0.1825661745094723,
+    "pass_admission": true
+  },
+  {
+    "task": "t2i",
+    "concurrency": 16,
+    "requests": 32,
+    "omni_p50_ms": 77824.19957965612,
+    "sglang_p50_ms": 85507.89782311767,
+    "omni_p99_ms": 78840.48285603523,
+    "sglang_p99_ms": 85971.68466057628,
+    "omni_images_per_s": 0.2039099891489128,
+    "sglang_images_per_s": 0.1866110999471643,
+    "pass_admission": true
+  },
+  {
+    "task": "edit",
+    "concurrency": 1,
+    "requests": 10,
+    "omni_p50_ms": 5160.300547257066,
+    "sglang_p50_ms": 5722.494350746274,
+    "omni_p99_ms": 5371.498035993427,
+    "sglang_p99_ms": 5803.379327449948,
+    "omni_images_per_s": 0.19202396703405433,
+    "sglang_images_per_s": 0.17385367934258225,
+    "pass_admission": true
+  },
+  {
+    "task": "edit",
+    "concurrency": 16,
+    "requests": 32,
+    "omni_p50_ms": 81823.25240783393,
+    "sglang_p50_ms": 89936.91239692271,
+    "omni_p99_ms": 82254.58530033007,
+    "sglang_p99_ms": 92236.73005033284,
+    "omni_images_per_s": 0.19493706006417374,
+    "sglang_images_per_s": 0.17565653728223357,
+    "pass_admission": true
+  }
+]

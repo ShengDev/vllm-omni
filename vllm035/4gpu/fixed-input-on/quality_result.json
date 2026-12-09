@@ -1,0 +1,75 @@
+{
+  "cases": [
+    {
+      "id": "t2i_seed42",
+      "task": "t2i",
+      "latency_s": 4.0961,
+      "rgb_sha256": "88605b35ad946d6fcc0eb1b6321fcbb9bdc16954f11a32f76a62c712b3cd3b2c",
+      "mean": 118.10327490170796,
+      "std": 85.16825670500297,
+      "png": "t2i_seed42.png"
+    },
+    {
+      "id": "t2i_seed43",
+      "task": "t2i",
+      "latency_s": 3.062,
+      "rgb_sha256": "c5f22a68f9f55c901d87fc2c19de4911895bce6a6de5b877204f56e8a51fda06",
+      "mean": 121.88616983095805,
+      "std": 80.37906098987654,
+      "png": "t2i_seed43.png"
+    },
+    {
+      "id": "edit_seed42",
+      "task": "edit",
+      "latency_s": 4.8098,
+      "rgb_sha256": "d097d0d08efcf02c32be7323387269eed973d6f3540ab298e5b9c40823cb7437",
+      "mean": 133.33411812782288,
+      "std": 64.15713893572668,
+      "png": "edit_seed42.png"
+    },
+    {
+      "id": "edit_seed43",
+      "task": "edit",
+      "latency_s": 3.9795,
+      "rgb_sha256": "741681b80b056a21c0d07664b20e740e77e0240ab3661f814f171a39a3d9f820",
+      "mean": 124.26523208618164,
+      "std": 57.088113102891384,
+      "png": "edit_seed43.png"
+    }
+  ],
+  "passed": true,
+  "dataset": "MiniMax-H3-Image fixed-seed T2I + 1-ref Edit 2048x2048 6-step",
+  "unit": "dB",
+  "min_psnr_db": 56.288,
+  "min_ssim": 0.998621,
+  "comparisons": [
+    {
+      "id": "t2i_seed42",
+      "exact": false,
+      "max_abs_diff": 6,
+      "psnr_db": 56.4,
+      "ssim": 0.99896
+    },
+    {
+      "id": "t2i_seed43",
+      "exact": false,
+      "max_abs_diff": 7,
+      "psnr_db": 56.567,
+      "ssim": 0.999319
+    },
+    {
+      "id": "edit_seed42",
+      "exact": false,
+      "max_abs_diff": 2,
+      "psnr_db": 57.853,
+      "ssim": 0.998621
+    },
+    {
+      "id": "edit_seed43",
+      "exact": false,
+      "max_abs_diff": 4,
+      "psnr_db": 56.288,
+      "ssim": 0.999126
+    }
+  ]
+}

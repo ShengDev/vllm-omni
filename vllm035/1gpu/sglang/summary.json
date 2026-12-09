@@ -1,0 +1,17 @@
+{
+  "engine": "sglang",
+  "cards": 1,
+  "startup_s": 119.3,
+  "peak_vram_mib": 11891,
+  "mean_e2el_ms": 5588.64,
+  "t2i_c1_mean_ms": 5456.587,
+  "t2i_c1_median_ms": 5455.165,
+  "t2i_c1_qps": 0.1826,
+  "edit_c1_mean_ms": 5723.889,
+  "edit_c1_median_ms": 5722.494,
+  "edit_c1_qps": 0.1739,
+  "t2i_c16_mean_ms": 65695.762,
+  "t2i_c16_qps": 0.1866,
+  "edit_c16_mean_ms": 70039.236,
+  "edit_c16_qps": 0.1757
+}

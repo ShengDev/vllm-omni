@@ -1,0 +1,4 @@
+t2i_seed42 exact_latent True
+t2i_seed43 exact_latent True
+edit_seed42 exact_latent True
+edit_seed43 exact_latent True

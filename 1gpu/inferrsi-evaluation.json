@@ -1,0 +1,16 @@
+{
+  "verdict": "PASS",
+  "reasons": [],
+  "required_trial_checks": [
+    "all_requests_completed"
+  ],
+  "metric_key": "t2i_c1_p50_ms",
+  "metric_unit": "ms",
+  "comparison_scope": "http_e2e",
+  "direction": "minimize",
+  "min_improvement_pct": 0.01,
+  "improvement_pct": 10.517808960657096,
+  "measurement_method": "Alternating AB/BA sequential trials; median and range are descriptive only.",
+  "quality_contract": "Exit zero covers only the supplied validation command; inspect its logs and coverage.",
+  "statistical_significance": "not established"
+}

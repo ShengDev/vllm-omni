@@ -1,0 +1,16 @@
+{
+  "engine": "vllm_omni",
+  "cards": 4,
+  "startup_s": 105.81,
+  "peak_vram_mib": 35105,
+  "mean_e2el_ms": 1061.063,
+  "t2i_c1_mean_ms": 848.208,
+  "t2i_c1_median_ms": 822.623,
+  "t2i_c1_qps": 1.1537,
+  "edit_c1_mean_ms": 1327.334,
+  "edit_c1_median_ms": 1294.378,
+  "edit_c1_qps": 0.7427,
+  "quality_passed": false,
+  "min_psnr_db": 29.399,
+  "min_ssim": 0.965518
+}

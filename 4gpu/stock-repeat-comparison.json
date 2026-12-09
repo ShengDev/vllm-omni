@@ -1,0 +1,26 @@
+[
+  {
+    "case": "t2i_seed42",
+    "ssim": 1.0,
+    "psnr_db": 999.0,
+    "exact": true
+  },
+  {
+    "case": "t2i_seed43",
+    "ssim": 1.0,
+    "psnr_db": 999.0,
+    "exact": true
+  },
+  {
+    "case": "edit_seed42",
+    "ssim": 0.9655222782299365,
+    "psnr_db": 29.399137249853347,
+    "exact": false
+  },
+  {
+    "case": "edit_seed43",
+    "ssim": 0.9733150369514862,
+    "psnr_db": 33.96557856943753,
+    "exact": false
+  }
+]

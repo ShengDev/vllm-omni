@@ -1,0 +1,70 @@
+diff --git a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+index 30c621f..66bdd35 100644
+--- a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
++++ b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+@@ -849,23 +849,55 @@ class MiniMaxH3ImagePipeline(
+         check_request_cancellation()
+         hidden, text_tags = self._encode_text(parsed["prompt"], references)
+         # DLO keeps resident DiT layers on the host outside the denoise loop.
++
++        denoise_kwargs = dict(
++            hidden=hidden,
++            text_tags=text_tags,
++            grids=grids,
++            anchors=anchors,
++            target_noise=target_noise,
++            latent_h=latent_h,
++            latent_w=latent_w,
++            num_steps=parsed["steps"],
++        )
++        probe = parsed["seed"] in (42, 43) and canvas_w == canvas_h == 2048
++        base_target = None
+         with self._resident_dit_layers_on_device():
+-            target = self._denoise(
+-                hidden=hidden,
+-                text_tags=text_tags,
+-                grids=grids,
+-                anchors=anchors,
+-                target_noise=target_noise,
+-                latent_h=latent_h,
+-                latent_w=latent_w,
+-                num_steps=parsed["steps"],
+-            )
++            target = self._denoise(**denoise_kwargs)
++            if probe:
++                original_reuse = self._reuse_refined_text
++                self._reuse_refined_text = False
++                try:
++                    base_target = self._denoise(**denoise_kwargs)
++                finally:
++                    self._reuse_refined_text = original_reuse
+         latent = minimax_h3_unpatchify_video_tokens(
+             target.float(), latent_shape=(1, latent_h // 2, latent_w // 2, _LATENT_CHANNELS), patch_size=_PATCH
+         )
+         if parsed["output_type"] == "latent":
+             return DiffusionOutput(output=latent)
+         check_request_cancellation()
++
++        if base_target is not None:
++            base_latent = minimax_h3_unpatchify_video_tokens(
++                base_target.float(),
++                latent_shape=(1, latent_h // 2, latent_w // 2, _LATENT_CHANNELS),
++                patch_size=_PATCH,
++            )
++            batch = self.vae.decode_tile_batch_size
++            self.vae.decode_tile_batch_size = 1
++            try:
++                control = self.vae.decode_latent(base_latent, group=self._vae_group, use_cuda_graph=True)
++            finally:
++                self.vae.decode_tile_batch_size = batch
++            if self._dit_rank == 0:
++                task = "edit" if references else "t2i"
++                sample = f'{task}_seed{parsed["seed"]}'
++                directory = Path('/tmp/h3-fixed-input-proof', "fixed-input-off")
++                control = minimax_h3_quantize_image(control).cpu().permute(0, 2, 3, 1)[0].contiguous()
++                Image.fromarray(control.numpy()).save(directory / f"{sample}.png")
++                with (directory / "latents.log").open("a") as report:
++                    print(sample, "exact_latent", bool(torch.equal(base_latent, latent)), file=report)
+         pixels = self.vae.decode_latent(latent, group=self._vae_group, use_cuda_graph=self._vae_cuda_graph)
+         # Quantize on the device (the same FP32 arithmetic as on the host) so
+         # only uint8 bytes cross to the host.
