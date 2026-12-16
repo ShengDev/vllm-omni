@@ -1,0 +1,197 @@
+{
+  "code": "d19325ff7e618270751cb671683049ed59e9b6d5",
+  "model": "MiniMaxAI/MiniMax-H3-Image",
+  "checkpoint": "57f313e135ccfdec4e7e6de9b7ba4579c2b7c663",
+  "hardware": {
+    "model": "Ascend910B1",
+    "torch": "2.13.0+cpu",
+    "torch_npu": "2.13.0.post1",
+    "vllm": "0.35.0+empty",
+    "cann": "9.3.0.P253",
+    "vllm_ascend": "0.30.0.post2.dev232+ge1ee54b6c"
+  },
+  "ranks": 4,
+  "transport": "auto",
+  "attention": "TORCH_SDPA",
+  "additional_config": {
+    "npu_vae_tile_graph": true,
+    "npu_vae_tile_streams": 4,
+    "npu_vae_encoder_precision": "fp32"
+  },
+  "ascend_optimization_log_count": 4,
+  "shmem_log_count": 0,
+  "trials": {
+    "t2i_4736x3552": {
+      "p50_s": 10.888837781734765,
+      "p100_s": 11.020854705944657,
+      "same_as_reference": 5,
+      "warmup_matches_reference": true,
+      "reference_rgb_sha256": "115d36722fa90727d8500bfe14c72ed847e3dc526d0fbe6da5359d0a35f0542b",
+      "samples": [
+        {
+          "case": "t2i_4736x3552",
+          "size": "4736x3552",
+          "seed": 42,
+          "latency_s": 10.888837781734765,
+          "rgb_sha256": "115d36722fa90727d8500bfe14c72ed847e3dc526d0fbe6da5359d0a35f0542b",
+          "file": "t2i_4736x3552.png",
+          "png_sha256": "c6ec54f0bd96f420f4677b408e127aa3072e8866c23f91fdd5fa6792cf102f45"
+        },
+        {
+          "case": "t2i_4736x3552",
+          "size": "4736x3552",
+          "seed": 42,
+          "latency_s": 10.674534257035702,
+          "rgb_sha256": "115d36722fa90727d8500bfe14c72ed847e3dc526d0fbe6da5359d0a35f0542b",
+          "file": "t2i_4736x3552.png",
+          "png_sha256": "c6ec54f0bd96f420f4677b408e127aa3072e8866c23f91fdd5fa6792cf102f45"
+        },
+        {
+          "case": "t2i_4736x3552",
+          "size": "4736x3552",
+          "seed": 42,
+          "latency_s": 11.020854705944657,
+          "rgb_sha256": "115d36722fa90727d8500bfe14c72ed847e3dc526d0fbe6da5359d0a35f0542b",
+          "file": "t2i_4736x3552.png",
+          "png_sha256": "c6ec54f0bd96f420f4677b408e127aa3072e8866c23f91fdd5fa6792cf102f45"
+        },
+        {
+          "case": "t2i_4736x3552",
+          "size": "4736x3552",
+          "seed": 42,
+          "latency_s": 10.815680742263794,
+          "rgb_sha256": "115d36722fa90727d8500bfe14c72ed847e3dc526d0fbe6da5359d0a35f0542b",
+          "file": "t2i_4736x3552.png",
+          "png_sha256": "c6ec54f0bd96f420f4677b408e127aa3072e8866c23f91fdd5fa6792cf102f45"
+        },
+        {
+          "case": "t2i_4736x3552",
+          "size": "4736x3552",
+          "seed": 42,
+          "latency_s": 10.977194976992905,
+          "rgb_sha256": "115d36722fa90727d8500bfe14c72ed847e3dc526d0fbe6da5359d0a35f0542b",
+          "file": "t2i_4736x3552.png",
+          "png_sha256": "c6ec54f0bd96f420f4677b408e127aa3072e8866c23f91fdd5fa6792cf102f45"
+        }
+      ]
+    },
+    "t2i_1024": {
+      "p50_s": 2.2493360242806375,
+      "p100_s": 2.2706543439999223,
+      "same_as_reference": 5,
+      "warmup_matches_reference": true,
+      "reference_rgb_sha256": "afc1f85f4454e9c73d63409614538cdc8608f473df85fffd447bcbb75a899edd",
+      "samples": [
+        {
+          "case": "t2i_1024",
+          "size": "1024x1024",
+          "seed": 42,
+          "latency_s": 2.2365364278666675,
+          "rgb_sha256": "afc1f85f4454e9c73d63409614538cdc8608f473df85fffd447bcbb75a899edd",
+          "file": "t2i_1024.png",
+          "png_sha256": "23b5b2a707bd31bcf857370b32f91442a01d5c041549c90f28b03d56b1bc95f4"
+        },
+        {
+          "case": "t2i_1024",
+          "size": "1024x1024",
+          "seed": 42,
+          "latency_s": 2.2553869518451393,
+          "rgb_sha256": "afc1f85f4454e9c73d63409614538cdc8608f473df85fffd447bcbb75a899edd",
+          "file": "t2i_1024.png",
+          "png_sha256": "23b5b2a707bd31bcf857370b32f91442a01d5c041549c90f28b03d56b1bc95f4"
+        },
+        {
+          "case": "t2i_1024",
+          "size": "1024x1024",
+          "seed": 42,
+          "latency_s": 2.235131931025535,
+          "rgb_sha256": "afc1f85f4454e9c73d63409614538cdc8608f473df85fffd447bcbb75a899edd",
+          "file": "t2i_1024.png",
+          "png_sha256": "23b5b2a707bd31bcf857370b32f91442a01d5c041549c90f28b03d56b1bc95f4"
+        },
+        {
+          "case": "t2i_1024",
+          "size": "1024x1024",
+          "seed": 42,
+          "latency_s": 2.2493360242806375,
+          "rgb_sha256": "afc1f85f4454e9c73d63409614538cdc8608f473df85fffd447bcbb75a899edd",
+          "file": "t2i_1024.png",
+          "png_sha256": "23b5b2a707bd31bcf857370b32f91442a01d5c041549c90f28b03d56b1bc95f4"
+        },
+        {
+          "case": "t2i_1024",
+          "size": "1024x1024",
+          "seed": 42,
+          "latency_s": 2.2706543439999223,
+          "rgb_sha256": "afc1f85f4454e9c73d63409614538cdc8608f473df85fffd447bcbb75a899edd",
+          "file": "t2i_1024.png",
+          "png_sha256": "23b5b2a707bd31bcf857370b32f91442a01d5c041549c90f28b03d56b1bc95f4"
+        }
+      ]
+    },
+    "edit_2048": {
+      "p50_s": 3.9463013922795653,
+      "p100_s": 3.997904008254409,
+      "same_as_reference": 5,
+      "warmup_matches_reference": true,
+      "reference_rgb_sha256": "c794ba68cf623a4fd38931f4bceee6af62a5f79860891aa8c5c6ac59213e32e7",
+      "samples": [
+        {
+          "case": "edit_2048",
+          "size": "2048x2048",
+          "seed": 1234,
+          "latency_s": 3.9430360379628837,
+          "rgb_sha256": "c794ba68cf623a4fd38931f4bceee6af62a5f79860891aa8c5c6ac59213e32e7",
+          "file": "edit_2048.png",
+          "png_sha256": "e52bb6a9b1a0ea0dd333182ced94e5bc5f4e6bd0d86bb8698a12dfcd1b88a68b"
+        },
+        {
+          "case": "edit_2048",
+          "size": "2048x2048",
+          "seed": 1234,
+          "latency_s": 3.997904008254409,
+          "rgb_sha256": "c794ba68cf623a4fd38931f4bceee6af62a5f79860891aa8c5c6ac59213e32e7",
+          "file": "edit_2048.png",
+          "png_sha256": "e52bb6a9b1a0ea0dd333182ced94e5bc5f4e6bd0d86bb8698a12dfcd1b88a68b"
+        },
+        {
+          "case": "edit_2048",
+          "size": "2048x2048",
+          "seed": 1234,
+          "latency_s": 3.963034473359585,
+          "rgb_sha256": "c794ba68cf623a4fd38931f4bceee6af62a5f79860891aa8c5c6ac59213e32e7",
+          "file": "edit_2048.png",
+          "png_sha256": "e52bb6a9b1a0ea0dd333182ced94e5bc5f4e6bd0d86bb8698a12dfcd1b88a68b"
+        },
+        {
+          "case": "edit_2048",
+          "size": "2048x2048",
+          "seed": 1234,
+          "latency_s": 3.9159337850287557,
+          "rgb_sha256": "c794ba68cf623a4fd38931f4bceee6af62a5f79860891aa8c5c6ac59213e32e7",
+          "file": "edit_2048.png",
+          "png_sha256": "e52bb6a9b1a0ea0dd333182ced94e5bc5f4e6bd0d86bb8698a12dfcd1b88a68b"
+        },
+        {
+          "case": "edit_2048",
+          "size": "2048x2048",
+          "seed": 1234,
+          "latency_s": 3.9463013922795653,
+          "rgb_sha256": "c794ba68cf623a4fd38931f4bceee6af62a5f79860891aa8c5c6ac59213e32e7",
+          "file": "edit_2048.png",
+          "png_sha256": "e52bb6a9b1a0ea0dd333182ced94e5bc5f4e6bd0d86bb8698a12dfcd1b88a68b"
+        }
+      ]
+    }
+  },
+  "server_exit_after_client_stop": 0,
+  "peak_by_rank_mib": [
+    60227,
+    60176,
+    60118,
+    60130
+  ],
+  "peak_one_mib": 60227,
+  "peak_sum_mib": 240521,
+  "geomean_s": 4.589253408195364
+}

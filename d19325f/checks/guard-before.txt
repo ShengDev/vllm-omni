@@ -1,0 +1,4 @@
+    assert calls_skip == 3 and all(slot is None for slot in slots_skip)
+E   assert (1 == 3)
+FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_image.py::test_editing_refined_text_reuse_at_request_boundary[True]
+1 failed, 1 passed, 90 deselected, 4 warnings in 7.86s

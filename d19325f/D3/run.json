@@ -1,0 +1,36 @@
+{
+  "log_counts": {
+    "dit_sdpa": 4,
+    "default_ulysses": 0,
+    "copy_engine_ulysses": 0,
+    "ascend_dispatch": 4,
+    "npushmem_initialized": 8,
+    "vae_graphs_disabled": 0
+  },
+  "warmups": {
+    "t2i_4736x3552": {
+      "case": "t2i_4736x3552",
+      "size": "4736x3552",
+      "seed": 42,
+      "latency_s": 19.805584743153304,
+      "rgb_sha256": "115d36722fa90727d8500bfe14c72ed847e3dc526d0fbe6da5359d0a35f0542b",
+      "png_sha256": "c6ec54f0bd96f420f4677b408e127aa3072e8866c23f91fdd5fa6792cf102f45"
+    },
+    "t2i_1024": {
+      "case": "t2i_1024",
+      "size": "1024x1024",
+      "seed": 42,
+      "latency_s": 2.25791441462934,
+      "rgb_sha256": "afc1f85f4454e9c73d63409614538cdc8608f473df85fffd447bcbb75a899edd",
+      "png_sha256": "23b5b2a707bd31bcf857370b32f91442a01d5c041549c90f28b03d56b1bc95f4"
+    },
+    "edit_2048": {
+      "case": "edit_2048",
+      "size": "2048x2048",
+      "seed": 1234,
+      "latency_s": 12.18146461294964,
+      "rgb_sha256": "c794ba68cf623a4fd38931f4bceee6af62a5f79860891aa8c5c6ac59213e32e7",
+      "png_sha256": "e52bb6a9b1a0ea0dd333182ced94e5bc5f4e6bd0d86bb8698a12dfcd1b88a68b"
+    }
+  }
+}

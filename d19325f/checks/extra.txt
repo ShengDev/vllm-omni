@@ -1,0 +1,20 @@
+extra-v2.log:E   NotImplementedError: No forward implementation for platform: <vllm_omni.platforms.interface.UnspecifiedOmniPlatform object>
+extra-v2.log:E   NotImplementedError: No forward implementation for platform: <vllm_omni.platforms.interface.UnspecifiedOmniPlatform object>
+extra-v2.log:FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_attention_strategy.py::test_minimax_forward_capture_and_reuse[cpu-eager-none]
+extra-v2.log:FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_attention_strategy.py::test_minimax_forward_capture_and_reuse[cpu-inductor-none]
+extra-v2.log:2 failed, 82 passed, 22 deselected, 5 warnings in 223.65s (0:03:43)
+base-strategy.log:E   NotImplementedError: No forward implementation for platform: <vllm_omni.platforms.interface.UnspecifiedOmniPlatform object>
+base-strategy.log:E   NotImplementedError: No forward implementation for platform: <vllm_omni.platforms.interface.UnspecifiedOmniPlatform object>
+base-strategy.log:FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_attention_strategy.py::test_minimax_forward_capture_and_reuse[cpu-eager-none]
+base-strategy.log:FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_attention_strategy.py::test_minimax_forward_capture_and_reuse[cpu-inductor-none]
+base-strategy.log:2 failed, 3 deselected, 5 warnings in 9.49s
+base93.log:E   assert 24 == 2
+base93.log:E   assert 24 == 2
+base93.log:FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_attention_strategy.py::test_minimax_forward_capture_and_reuse[cpu-eager-none]
+base93.log:FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_attention_strategy.py::test_minimax_forward_capture_and_reuse[cpu-inductor-none]
+base93.log:2 failed, 3 deselected, 42 warnings in 58.82s
+strategy-v2.log:E   assert 24 == 2
+strategy-v2.log:E   assert 24 == 2
+strategy-v2.log:FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_attention_strategy.py::test_minimax_forward_capture_and_reuse[cpu-eager-none]
+strategy-v2.log:FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_attention_strategy.py::test_minimax_forward_capture_and_reuse[cpu-inductor-none]
+strategy-v2.log:2 failed, 3 deselected, 42 warnings in 58.59s
