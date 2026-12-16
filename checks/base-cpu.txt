@@ -1,0 +1,3 @@
+FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_image.py::test_denoise_publishes_and_clears_forward_context_progress
+FAILED tests/diffusion/models/minimax_h3/test_minimax_h3_image.py::test_denoise_clears_forward_context_progress_on_error
+2 failed, 169 passed, 6 warnings in 28.84s
