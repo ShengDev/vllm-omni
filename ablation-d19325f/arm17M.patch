@@ -1,0 +1,124 @@
+--- a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
++++ b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+@@ -820,10 +820,10 @@
+                     hidden = self.text_encoder.encode_ids(ids, **vision)
+             else:
+                 self.text_encoder.load_to_device()
+-                hidden = self.text_encoder.encode_ids(ids, return_on_device=self._use_ascend_image_fast_paths, **vision)
++                hidden = self.text_encoder.encode_ids(ids, return_on_device=self._use_ascend_image_fast_paths and self._probe != "H", **vision)
+             hidden = hidden[:text_len]
+         hidden = _broadcast_tensor(hidden, dtype=torch.bfloat16, device=self.device)
+-        return (hidden if self._use_ascend_image_fast_paths else hidden.cpu()), tags
++        return (hidden if self._use_ascend_image_fast_paths and self._probe != "H" else hidden.cpu()), tags
+
+     def _encode_references(
+         self, references: list[Image.Image], grids: list[tuple[int, int]], generator: torch.Generator
+@@ -884,7 +884,7 @@
+                 for sigma in sigmas[:num_steps]
+             )
+         refined_text = None
+-        if self._reuse_refined_text and not (
++        if self._reuse_refined_text and self._probe != "R" and not (
+             self._use_ascend_image_fast_paths and self.od_config.diffusion_kv_cache_skip_step_indices
+         ):
+             if self.training or torch.is_grad_enabled():
+@@ -892,6 +892,9 @@
+             context = get_forward_context() if is_forward_context_available() else None
+             if context is None or not (context.attention_schedule or context.attention_sigma_schedule):
+                 refined_text = MiniMaxH3RefinedText()
++                from vllm_omni.platforms.npu.models import minimax_h3_image_kernels as bench
++
++                bench.trial["refiner"] = 1
+         try:
+             with self.progress_bar(total=num_steps) as progress_bar:
+                 for step in range(num_steps):
+@@ -928,6 +931,15 @@
+     def forward(self, request: DiffusionRequestBatch) -> DiffusionOutput:
+         check_request_cancellation()
+         parsed = self._parse_request(request)
++        # Benchmark-only. One outstanding request, one selector shared across local workers.
++        from vllm_omni.platforms.npu.models import minimax_h3_image_kernels as bench
++
++        trace = Path(os.environ["H3_ABLATION_DIR"])
++        selector = trace / "selector"
++        step, mode = selector.read_text().split() if selector.exists() else ("init", "F")
++        assert mode in ("F", "D", "R", "H", "V", "P", "O")
++        self._probe = mode
++        bench.trial = dict(step=step, arm=mode, eligible=0, fused=0, assembly=0, triton=0, refiner=0)
+         canvas_w, canvas_h = parsed["canvas"]
+         latent_h, latent_w = canvas_h // 16, canvas_w // 16
+         references = parsed["references"]
+@@ -940,7 +952,7 @@
+         grids = [minimax_h3_image_reference_grid(*image.size) for image in vae_refs]
+         anchor_noise = [self._noise_rows(generator, h, w) for h, w in grids]
+         prepared_text = None
+-        if references and self._use_ascend_image_fast_paths:
++        if references and self._use_ascend_image_fast_paths and mode != "O":
+             with ThreadPoolExecutor(max_workers=1) as executor:
+                 pending_text = executor.submit(self._prepare_text_inputs, parsed["prompt"], references)
+                 clean_rows = self._encode_references(vae_refs, grids, generator)
+@@ -983,9 +995,16 @@
+         pixels = minimax_h3_quantize_image(pixels)
+         if (canvas_w, canvas_h) != (parsed["width"], parsed["height"]):
+             pixels = minimax_h3_resize_image_output(
+-                pixels, parsed["width"], parsed["height"], resize_on_npu=self._use_ascend_image_fast_paths
+-            )
+-        if self._use_ascend_image_fast_paths:
++                pixels, parsed["width"], parsed["height"], resize_on_npu=self._use_ascend_image_fast_paths and mode != "P"
++            )
++        bench.trial.update(
++            overlap=prepared_text is not None,
++            resize=(canvas_w, canvas_h) != (parsed["width"], parsed["height"]),
++        )
++        if step != "init":
++            with (trace / f"{self._dit_rank}.ndjson").open("a") as marker:
++                marker.write(json.dumps(bench.trial) + "\n")
++        if self._use_ascend_image_fast_paths and mode != "P":
+             return DiffusionOutput(output=pixels.permute(0, 2, 3, 1).contiguous().cpu())
+         # Pack HWC on the host: device-side packing before the transfer can
+         # stall repeated native-4K requests on Rubin.
+--- a/vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py
++++ b/vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py
+@@ -10,6 +10,7 @@
+ from vllm_omni.diffusion.models.minimax_h3.minimax_h3_blocks import MiniMaxH3Attention
+
+ _FRACTAL_NZ = 29
++trial = dict(arm="F", eligible=0, fused=0, assembly=0, triton=0)
+
+
+ class _MiniMaxH3ImageNPUSDPA(SDPAImpl):
+@@ -34,6 +35,10 @@
+             return super().forward_npu(query, key, value, attn_metadata)
+         import torch_npu
+
++        trial["eligible"] += 1
++        if trial["arm"] == "D":
++            return super().forward_npu(query, key, value, attn_metadata)
++        trial["fused"] += 1
+         return torch_npu.npu_fusion_attention(
+             query,
+             key[:, : padding.kv_length],
+--- a/vllm_omni/platforms/npu/models/minimax_h3_image_vae.py
++++ b/vllm_omni/platforms/npu/models/minimax_h3_image_vae.py
+@@ -97,6 +97,13 @@
+ def assemble_image_vae_tiles(
+     rows: list[list[torch.Tensor]], y_overlap: Sequence[int], x_overlap: Sequence[int]
+ ) -> torch.Tensor:
++    from vllm_omni.platforms.npu.models.minimax_h3_image_kernels import trial
++
++    trial["assembly"] += 1
++    if trial["arm"] == "V":
++        from vllm_omni.diffusion.models.minimax_h3.image_vae import _assemble_tiles
++
++        return _assemble_tiles(rows, y_overlap, x_overlap)
+     first = rows[0][0]
+     th, tw = first.shape[-2:]
+     dtype, device = first.dtype, first.device
+@@ -110,6 +117,7 @@
+         from vllm_omni.diffusion.models.minimax_h3.image_vae import _assemble_tiles
+
+         return _assemble_tiles(rows, y_overlap, x_overlap)
++    trial["triton"] += 1
+     channels = math.prod(first.shape[:-2])
+     ys, height = _axis_geometry(th, y_overlap)
+     xs, width = _axis_geometry(tw, x_overlap)

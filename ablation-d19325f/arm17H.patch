@@ -1,0 +1,15 @@
+--- a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
++++ b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+@@ -820,10 +820,10 @@
+                     hidden = self.text_encoder.encode_ids(ids, **vision)
+             else:
+                 self.text_encoder.load_to_device()
+-                hidden = self.text_encoder.encode_ids(ids, return_on_device=self._use_ascend_image_fast_paths, **vision)
++                hidden = self.text_encoder.encode_ids(ids, **vision)
+             hidden = hidden[:text_len]
+         hidden = _broadcast_tensor(hidden, dtype=torch.bfloat16, device=self.device)
+-        return (hidden if self._use_ascend_image_fast_paths else hidden.cpu()), tags
++        return hidden.cpu(), tags
+
+     def _encode_references(
+         self, references: list[Image.Image], grids: list[tuple[int, int]], generator: torch.Generator

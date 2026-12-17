@@ -1,0 +1,17 @@
+--- a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
++++ b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+@@ -940,13 +940,7 @@
+         grids = [minimax_h3_image_reference_grid(*image.size) for image in vae_refs]
+         anchor_noise = [self._noise_rows(generator, h, w) for h, w in grids]
+         prepared_text = None
+-        if references and self._use_ascend_image_fast_paths:
+-            with ThreadPoolExecutor(max_workers=1) as executor:
+-                pending_text = executor.submit(self._prepare_text_inputs, parsed["prompt"], references)
+-                clean_rows = self._encode_references(vae_refs, grids, generator)
+-                prepared_text = pending_text.result()
+-        else:
+-            clean_rows = self._encode_references(vae_refs, grids, generator)
++        clean_rows = self._encode_references(vae_refs, grids, generator)
+         cond_t = torch.tensor(MINIMAX_H3_IMGVID_COND_TIMESTEP, dtype=torch.float32)
+         anchors = (
+             torch.cat([cond_t * clean + (1.0 - cond_t) * noise for clean, noise in zip(clean_rows, anchor_noise)])

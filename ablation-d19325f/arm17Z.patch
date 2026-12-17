@@ -1,0 +1,13 @@
+--- a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
++++ b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+@@ -656,10 +656,6 @@
+
+     def post_load_weights(self) -> None:
+         self.transformer.post_load_weights()
+-        if self._use_ascend_image_fast_paths:
+-            from vllm_omni.platforms.npu.models.minimax_h3_image_kernels import prepare_image_dit_weights
+-
+-            prepare_image_dit_weights(self.transformer.blocks)
+         if self._online_adaln and not self.transformer.adaln_cache._online_tensor_files:
+             self.transformer.adaln_cache.bind_online_checkpoint(
+                 self.model_root / "transformer", num_layers=self.transformer.arch.num_layers
