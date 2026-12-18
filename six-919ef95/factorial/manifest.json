@@ -1,0 +1,74 @@
+{
+  "T": {
+    "tests/diffusion/models/minimax_h3/test_minimax_h3_image.py": "57ad7dbbe60f9330d6c5ea551fd38ee5072330465fc0a634431bc4dbc9377e13",
+    "tests/platforms/npu/test_minimax_h3_image_kernels.py": "c958833558edf5949f778a8eaee114b4041f890c86f21858ca90fef5cce6e7cf",
+    "vllm_omni/diffusion/models/minimax_h3/encoder.py": "e1027b0a6cb9113c20b0dde28dcea2264f03cc42b04d9ad7747a58eec012a79a",
+    "vllm_omni/diffusion/models/minimax_h3/image_vae.py": "828aac290db8b304e1b3a744af092bd6ade4c1665e9892bbd6f4ec05a5b299bf",
+    "vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py": "b88907551ffe3cd41778162d9d1f1e4d78182b61f7b0e1c5516f533127e4d88b",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py": "7c2c3c9b12a0fcfe2c81d2a22fdfcc8c14f31f995096846498d97fb5bb27f8e4",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_vae.py": null
+  },
+  "Z": {
+    "tests/diffusion/models/minimax_h3/test_minimax_h3_image.py": "57ad7dbbe60f9330d6c5ea551fd38ee5072330465fc0a634431bc4dbc9377e13",
+    "tests/platforms/npu/test_minimax_h3_image_kernels.py": "21118f565ea9daaf03ea901f04df535ba90c5c45e75d6e27591f3237d4255b35",
+    "vllm_omni/diffusion/models/minimax_h3/encoder.py": "e1027b0a6cb9113c20b0dde28dcea2264f03cc42b04d9ad7747a58eec012a79a",
+    "vllm_omni/diffusion/models/minimax_h3/image_vae.py": "828aac290db8b304e1b3a744af092bd6ade4c1665e9892bbd6f4ec05a5b299bf",
+    "vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py": "7129004cb06a65a1a84e40fe8788709295c64e0dab5dc918af88c879e363e3e7",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py": "f8487d4359ee4c9b827b3665ba01209dee31e8956b0ef42e12b3a9c9d7e8bf86",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_vae.py": null
+  },
+  "H": {
+    "tests/diffusion/models/minimax_h3/test_minimax_h3_image.py": "18f6ef2bc4d69428503dcb27672cad91582d6b4c655c9cc4a916c6d9ce1ca977",
+    "tests/platforms/npu/test_minimax_h3_image_kernels.py": "c958833558edf5949f778a8eaee114b4041f890c86f21858ca90fef5cce6e7cf",
+    "vllm_omni/diffusion/models/minimax_h3/encoder.py": "f35ae4552a9061fc1db208a480ea19eda9e74ff9386af659a026c99bfbf0869e",
+    "vllm_omni/diffusion/models/minimax_h3/image_vae.py": "828aac290db8b304e1b3a744af092bd6ade4c1665e9892bbd6f4ec05a5b299bf",
+    "vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py": "477c43c3451a8a277237b62e75f1ba28ee4ca5972428712cc606e63896dcb17a",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py": "7c2c3c9b12a0fcfe2c81d2a22fdfcc8c14f31f995096846498d97fb5bb27f8e4",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_vae.py": null
+  },
+  "V": {
+    "tests/diffusion/models/minimax_h3/test_minimax_h3_image.py": "57ad7dbbe60f9330d6c5ea551fd38ee5072330465fc0a634431bc4dbc9377e13",
+    "tests/platforms/npu/test_minimax_h3_image_kernels.py": "e605da8b0c1720167a237c0c67af2da45550d4bfe4e15c1a67c0498fd5372b97",
+    "vllm_omni/diffusion/models/minimax_h3/encoder.py": "e1027b0a6cb9113c20b0dde28dcea2264f03cc42b04d9ad7747a58eec012a79a",
+    "vllm_omni/diffusion/models/minimax_h3/image_vae.py": "d65bdb0f0eb219e1b4b7e1fc3807160b761f8fccd2cac7f925edf0de2312ccfc",
+    "vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py": "0f15741753fbd47026d38ae5017070a6efa824314b181b9394c26bf0746c0ece",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py": "7c2c3c9b12a0fcfe2c81d2a22fdfcc8c14f31f995096846498d97fb5bb27f8e4",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_vae.py": "2e7cddb4d9f40988d38334afc3b46a43e3217ec05a16700f19e869f9f7dd784f"
+  },
+  "ZH": {
+    "tests/diffusion/models/minimax_h3/test_minimax_h3_image.py": "18f6ef2bc4d69428503dcb27672cad91582d6b4c655c9cc4a916c6d9ce1ca977",
+    "tests/platforms/npu/test_minimax_h3_image_kernels.py": "21118f565ea9daaf03ea901f04df535ba90c5c45e75d6e27591f3237d4255b35",
+    "vllm_omni/diffusion/models/minimax_h3/encoder.py": "f35ae4552a9061fc1db208a480ea19eda9e74ff9386af659a026c99bfbf0869e",
+    "vllm_omni/diffusion/models/minimax_h3/image_vae.py": "828aac290db8b304e1b3a744af092bd6ade4c1665e9892bbd6f4ec05a5b299bf",
+    "vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py": "f1e06519ebef13c57e6a8cf3637c7a6609070310b83259a45d2873a43d8a4a13",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py": "f8487d4359ee4c9b827b3665ba01209dee31e8956b0ef42e12b3a9c9d7e8bf86",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_vae.py": null
+  },
+  "ZV": {
+    "tests/diffusion/models/minimax_h3/test_minimax_h3_image.py": "57ad7dbbe60f9330d6c5ea551fd38ee5072330465fc0a634431bc4dbc9377e13",
+    "tests/platforms/npu/test_minimax_h3_image_kernels.py": "32d72a8a9d8a2a039a0330f8b24af487d59a2c66f9f99d5a0f21b23fe859a08b",
+    "vllm_omni/diffusion/models/minimax_h3/encoder.py": "e1027b0a6cb9113c20b0dde28dcea2264f03cc42b04d9ad7747a58eec012a79a",
+    "vllm_omni/diffusion/models/minimax_h3/image_vae.py": "d65bdb0f0eb219e1b4b7e1fc3807160b761f8fccd2cac7f925edf0de2312ccfc",
+    "vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py": "715f76d5e8e7254f0cc0541dc9873a46d4878529562276386f414acd1aabf128",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py": "f8487d4359ee4c9b827b3665ba01209dee31e8956b0ef42e12b3a9c9d7e8bf86",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_vae.py": "2e7cddb4d9f40988d38334afc3b46a43e3217ec05a16700f19e869f9f7dd784f"
+  },
+  "HV": {
+    "tests/diffusion/models/minimax_h3/test_minimax_h3_image.py": "18f6ef2bc4d69428503dcb27672cad91582d6b4c655c9cc4a916c6d9ce1ca977",
+    "tests/platforms/npu/test_minimax_h3_image_kernels.py": "e605da8b0c1720167a237c0c67af2da45550d4bfe4e15c1a67c0498fd5372b97",
+    "vllm_omni/diffusion/models/minimax_h3/encoder.py": "f35ae4552a9061fc1db208a480ea19eda9e74ff9386af659a026c99bfbf0869e",
+    "vllm_omni/diffusion/models/minimax_h3/image_vae.py": "d65bdb0f0eb219e1b4b7e1fc3807160b761f8fccd2cac7f925edf0de2312ccfc",
+    "vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py": "8cbe96a29633b166ba7ceb62cb5efed08c77bb3c47b2acc38642b3bc2967bd82",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py": "7c2c3c9b12a0fcfe2c81d2a22fdfcc8c14f31f995096846498d97fb5bb27f8e4",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_vae.py": "2e7cddb4d9f40988d38334afc3b46a43e3217ec05a16700f19e869f9f7dd784f"
+  },
+  "B": {
+    "tests/diffusion/models/minimax_h3/test_minimax_h3_image.py": "18f6ef2bc4d69428503dcb27672cad91582d6b4c655c9cc4a916c6d9ce1ca977",
+    "tests/platforms/npu/test_minimax_h3_image_kernels.py": "32d72a8a9d8a2a039a0330f8b24af487d59a2c66f9f99d5a0f21b23fe859a08b",
+    "vllm_omni/diffusion/models/minimax_h3/encoder.py": "f35ae4552a9061fc1db208a480ea19eda9e74ff9386af659a026c99bfbf0869e",
+    "vllm_omni/diffusion/models/minimax_h3/image_vae.py": "d65bdb0f0eb219e1b4b7e1fc3807160b761f8fccd2cac7f925edf0de2312ccfc",
+    "vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py": "f1a58a469415a30d83d15a7e097b4fc38084a7f266d133375aeb2ff475af4288",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py": "f8487d4359ee4c9b827b3665ba01209dee31e8956b0ef42e12b3a9c9d7e8bf86",
+    "vllm_omni/platforms/npu/models/minimax_h3_image_vae.py": "2e7cddb4d9f40988d38334afc3b46a43e3217ec05a16700f19e869f9f7dd784f"
+  }
+}

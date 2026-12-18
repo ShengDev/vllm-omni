@@ -1,0 +1,50 @@
+diff --git a/tests/diffusion/models/minimax_h3/test_minimax_h3_image.py b/tests/diffusion/models/minimax_h3/test_minimax_h3_image.py
+index 23c64d554..f66db4490 100644
+--- a/tests/diffusion/models/minimax_h3/test_minimax_h3_image.py
++++ b/tests/diffusion/models/minimax_h3/test_minimax_h3_image.py
+@@ -708,7 +708,7 @@ def test_ascend_encoder_still_uses_rank_zero_broadcast(monkeypatch, mocker, rank
+     assert hidden is shared and tags is ids
+     broadcast.assert_called_once()
+     if rank < encoder_tp:
+-        encode.assert_called_once_with(ids)
++        encode.assert_called_once_with(ids, return_on_device=True)
+         assert broadcast.call_args.args[0].shape == (3, 4)
+     else:
+         encode.assert_not_called()
+diff --git a/vllm_omni/diffusion/models/minimax_h3/encoder.py b/vllm_omni/diffusion/models/minimax_h3/encoder.py
+index 8e8a0a97c..710ac25be 100644
+--- a/vllm_omni/diffusion/models/minimax_h3/encoder.py
++++ b/vllm_omni/diffusion/models/minimax_h3/encoder.py
+@@ -1489,6 +1489,7 @@ class MiniMaxH3Qwen3VLEncoder(nn.Module):
+         image_grid_thw: torch.Tensor | None = None,
+         pixel_values_videos: torch.Tensor | None = None,
+         video_grid_thw: torch.Tensor | None = None,
++        return_on_device: bool = False,
+     ) -> torch.Tensor:
+         if not self.is_loaded:
+             raise RuntimeError("MiniMax H3 text encoder is only loaded on the encoder TP ranks")
+@@ -1511,7 +1512,7 @@ class MiniMaxH3Qwen3VLEncoder(nn.Module):
+                 pixel_values_videos=pixel_values_videos,
+                 video_grid_thw=video_grid_thw,
+             )
+-            return hidden.cpu()
++            return hidden if return_on_device else hidden.cpu()
+         finally:
+             torch.backends.cuda.enable_cudnn_sdp(cudnn_sdp_enabled)
+
+diff --git a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+--- a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
++++ b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+@@ -812,10 +820,10 @@ class MiniMaxH3ImagePipeline(
+                     hidden = self.text_encoder.encode_ids(ids, **vision)
+             else:
+                 self.text_encoder.load_to_device()
+-                hidden = self.text_encoder.encode_ids(ids, **vision)
++                hidden = self.text_encoder.encode_ids(ids, return_on_device=self._use_ascend_image_fast_paths, **vision)
+             hidden = hidden[:text_len]
+         hidden = _broadcast_tensor(hidden, dtype=torch.bfloat16, device=self.device)
+-        return hidden.cpu(), tags
++        return (hidden if self._use_ascend_image_fast_paths else hidden.cpu()), tags
+
+     def _encode_references(
+         self, references: list[Image.Image], grids: list[tuple[int, int]], generator: torch.Generator

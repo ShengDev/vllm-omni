@@ -1,0 +1,380 @@
+diff --git a/docs/user_guide/diffusion/minimax_h3_image_npu.md b/docs/user_guide/diffusion/minimax_h3_image_npu.md
+index 37a2cd0a6..98019600a 100644
+--- a/docs/user_guide/diffusion/minimax_h3_image_npu.md
++++ b/docs/user_guide/diffusion/minimax_h3_image_npu.md
+@@ -37,12 +37,11 @@ DiT offload or HSDP remains an error.
+ ## Four-device optimizations
+
+ On Ascend 910B with Triton-Ascend, the resident, unquantized BF16 strict
+-Ulysses4/TP1/DP1 configuration automatically keeps eligible text states on
+-the device and uses Ascend kernels for selected DiT projections, tile
+-assembly, and image resizing. It reuses refined text within a denoise
+-invocation with fixed attention unless `minimax_h3_reuse_refined_text` is
+-set to `false`. Both generation and editing broadcast rank 0's encoder
+-output on device. A step or sigma attention schedule or a nonempty
++Ulysses4/TP1/DP1 configuration uses NPU image resizing and HWC packing.
++During editing, it prepares the text and vision inputs on a CPU thread while
++the VAE encodes the reference images. The pipeline reuses refined text within
++a denoise invocation with fixed attention unless
++`minimax_h3_reuse_refined_text` is set to `false`. A step or sigma attention schedule or a nonempty
+ `--diffusion-kv-cache-skip-steps` selection disables reuse even if explicitly
+ requested. Sleep mode, offload, or setting `npu_disable_internal_format=true`
+ keeps the standard paths.
+diff --git a/tests/diffusion/models/minimax_h3/test_minimax_h3_image.py b/tests/diffusion/models/minimax_h3/test_minimax_h3_image.py
+index f66db4490..23c64d554 100644
+--- a/tests/diffusion/models/minimax_h3/test_minimax_h3_image.py
++++ b/tests/diffusion/models/minimax_h3/test_minimax_h3_image.py
+@@ -708,7 +708,7 @@ def test_ascend_encoder_still_uses_rank_zero_broadcast(monkeypatch, mocker, rank
+     assert hidden is shared and tags is ids
+     broadcast.assert_called_once()
+     if rank < encoder_tp:
+-        encode.assert_called_once_with(ids, return_on_device=True)
++        encode.assert_called_once_with(ids)
+         assert broadcast.call_args.args[0].shape == (3, 4)
+     else:
+         encode.assert_not_called()
+diff --git a/tests/platforms/npu/test_minimax_h3_image_kernels.py b/tests/platforms/npu/test_minimax_h3_image_kernels.py
+index 3aa4807a8..a0e5f27d0 100644
+--- a/tests/platforms/npu/test_minimax_h3_image_kernels.py
++++ b/tests/platforms/npu/test_minimax_h3_image_kernels.py
+@@ -12,21 +12,6 @@ from tests.helpers.mark import hardware_marks
+ pytestmark = [pytest.mark.core_model, pytest.mark.diffusion, *hardware_marks(res={"npu": "A2"}, num_cards=1)]
+
+
+-@pytest.mark.parametrize("dtype", [torch.bfloat16, torch.float32])
+-@pytest.mark.parametrize("shape", [(64, 96), (32, 32)])
+-def test_vae_assembly_matches_unblended_neighbors(dtype, shape):
+-    from vllm_omni.diffusion.models.minimax_h3.image_vae import _assemble_tiles
+-    from vllm_omni.platforms.npu.models.minimax_h3_image_vae import assemble_image_vae_tiles
+-
+-    generator = torch.Generator().manual_seed(47)
+-    tiles = torch.randn(2, 3, 1, 3, *shape, generator=generator).to("npu", dtype)
+-    rows = [list(row) for row in tiles]
+-    y_overlap, x_overlap = [9], [5, 12]
+-    expected = _assemble_tiles(rows, y_overlap, x_overlap)
+-    actual = assemble_image_vae_tiles(rows, y_overlap, x_overlap)
+-    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+-
+-
+ def test_packed_sdpa_keeps_padded_queries_and_excludes_padded_keys(mocker):
+     import torch_npu
+
+@@ -55,25 +40,3 @@ def test_image_resize_matches_pillow():
+     expected = minimax_h3_resize_image_output(pixels, 123, 85)
+     actual = minimax_h3_resize_image_output(pixels.to("npu"), 123, 85, resize_on_npu=True)
+     assert torch.equal(actual.cpu(), expected)
+-
+-
+-def test_projection_layout_is_idempotent():
+-    import torch_npu
+-
+-    from vllm_omni.platforms.npu.models.minimax_h3_image_kernels import prepare_image_dit_weights
+-
+-    block = torch.nn.Module()
+-    block.attn = torch.nn.Module()
+-    block.mlp = torch.nn.Module()
+-    block.attn.qkv_proj = torch.nn.Linear(128, 384, bias=False)
+-    block.mlp.fc1 = torch.nn.Linear(128, 512, bias=False)
+-    block.mlp.fc2 = torch.nn.Linear(512, 128, bias=False)
+-    blocks = torch.nn.ModuleList([block]).to("npu", torch.bfloat16)
+-    expected = [weight.detach().cpu() for weight in blocks.parameters()]
+-    prepare_image_dit_weights(blocks)
+-    pointers = [weight.data_ptr() for weight in blocks.parameters()]
+-    prepare_image_dit_weights(blocks)
+-    for weight, original, pointer in zip(blocks.parameters(), expected, pointers):
+-        assert torch_npu.get_npu_format(weight) == 29
+-        assert weight.data_ptr() == pointer
+-        assert torch.equal(weight.detach().cpu(), original)
+diff --git a/vllm_omni/diffusion/models/minimax_h3/encoder.py b/vllm_omni/diffusion/models/minimax_h3/encoder.py
+index 710ac25be..8e8a0a97c 100644
+--- a/vllm_omni/diffusion/models/minimax_h3/encoder.py
++++ b/vllm_omni/diffusion/models/minimax_h3/encoder.py
+@@ -1489,7 +1489,6 @@ class MiniMaxH3Qwen3VLEncoder(nn.Module):
+         image_grid_thw: torch.Tensor | None = None,
+         pixel_values_videos: torch.Tensor | None = None,
+         video_grid_thw: torch.Tensor | None = None,
+-        return_on_device: bool = False,
+     ) -> torch.Tensor:
+         if not self.is_loaded:
+             raise RuntimeError("MiniMax H3 text encoder is only loaded on the encoder TP ranks")
+@@ -1512,7 +1511,7 @@ class MiniMaxH3Qwen3VLEncoder(nn.Module):
+                 pixel_values_videos=pixel_values_videos,
+                 video_grid_thw=video_grid_thw,
+             )
+-            return hidden if return_on_device else hidden.cpu()
++            return hidden.cpu()
+         finally:
+             torch.backends.cuda.enable_cudnn_sdp(cudnn_sdp_enabled)
+
+diff --git a/vllm_omni/diffusion/models/minimax_h3/image_vae.py b/vllm_omni/diffusion/models/minimax_h3/image_vae.py
+index 57e95b60c..04f1ff278 100644
+--- a/vllm_omni/diffusion/models/minimax_h3/image_vae.py
++++ b/vllm_omni/diffusion/models/minimax_h3/image_vae.py
+@@ -405,7 +405,6 @@ class MiniMaxH3ImageVAE(nn.Module):
+
+     def __init__(self, config: dict[str, Any]) -> None:
+         super().__init__()
+-        self.assemble_tiles = _assemble_tiles
+         if config.get("_class_name") != "MiniMaxH3ImageVAE" or not config.get("vit_decoder_2d"):
+             raise ValueError("expected a MiniMaxH3ImageVAE config with vit_decoder_2d=true")
+         channels = int(config["latent_channels"])
+@@ -478,10 +477,9 @@ class MiniMaxH3ImageVAE(nn.Module):
+         outputs = _run_tiles(tiles, fn, group, tile_batch_size=tile_batch_size, error_group=self.tile_error_group)
+         columns = len(x_idx)
+         rows = [outputs[row * columns : (row + 1) * columns] for row in range(len(y_idx))]
+-        if not latent_in:
+-            y_overlap = [overlap // ratio for overlap in y_overlap]
+-            x_overlap = [overlap // ratio for overlap in x_overlap]
+-        return self.assemble_tiles(rows, y_overlap, x_overlap)
++        if latent_in:
++            return _assemble_tiles(rows, y_overlap, x_overlap)
++        return _assemble_tiles(rows, [o // ratio for o in y_overlap], [o // ratio for o in x_overlap])
+
+     def _encode_moments(self, x: torch.Tensor) -> torch.Tensor:
+         return self.quant_conv(self.encoder(x))
+diff --git a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+index f99d73b77..90e936846 100644
+--- a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
++++ b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+@@ -449,6 +449,7 @@ class MiniMaxH3ImagePipeline(
+             self.transformer = MiniMaxH3DiTModel(
+                 od_config, quant_config=transformer_quant_config, attention_cls=MiniMaxH3ImageNPUAttention
+             )
++            logger.info("MiniMax-H3-Image Ascend optimizations enabled")
+         else:
+             self.transformer = MiniMaxH3DiTModel(od_config, quant_config=transformer_quant_config)
+         if self.transformer.arch.audio_enabled:
+@@ -585,11 +586,6 @@ class MiniMaxH3ImagePipeline(
+         # agreement with the reference (MiniMaxH3Qwen3VLEncoder.cudnn_sdp).
+         self.text_encoder.cudnn_sdp = cudnn_sdp
+         self.vae = MiniMaxH3ImageVAE.from_pretrained(root / "vae").to(self.device)
+-        if self._use_ascend_image_fast_paths:
+-            from vllm_omni.platforms.npu.models.minimax_h3_image_vae import assemble_image_vae_tiles
+-
+-            self.vae.assemble_tiles = assemble_image_vae_tiles
+-            logger.info("MiniMax-H3-Image Ascend optimizations enabled")
+         self.vae.decode_tile_batch_size = decode_batch_size
+         if self._vae_group is not None and decode_batch_size > 1:
+             self.vae.tile_error_group = _dit_cpu_rank_world()[0]
+@@ -656,10 +652,6 @@ class MiniMaxH3ImagePipeline(
+
+     def post_load_weights(self) -> None:
+         self.transformer.post_load_weights()
+-        if self._use_ascend_image_fast_paths:
+-            from vllm_omni.platforms.npu.models.minimax_h3_image_kernels import prepare_image_dit_weights
+-
+-            prepare_image_dit_weights(self.transformer.blocks)
+         if self._online_adaln and not self.transformer.adaln_cache._online_tensor_files:
+             self.transformer.adaln_cache.bind_online_checkpoint(
+                 self.model_root / "transformer", num_layers=self.transformer.arch.num_layers
+@@ -820,10 +812,10 @@ class MiniMaxH3ImagePipeline(
+                     hidden = self.text_encoder.encode_ids(ids, **vision)
+             else:
+                 self.text_encoder.load_to_device()
+-                hidden = self.text_encoder.encode_ids(ids, return_on_device=self._use_ascend_image_fast_paths, **vision)
++                hidden = self.text_encoder.encode_ids(ids, **vision)
+             hidden = hidden[:text_len]
+         hidden = _broadcast_tensor(hidden, dtype=torch.bfloat16, device=self.device)
+-        return (hidden if self._use_ascend_image_fast_paths else hidden.cpu()), tags
++        return hidden.cpu(), tags
+
+     def _encode_references(
+         self, references: list[Image.Image], grids: list[tuple[int, int]], generator: torch.Generator
+diff --git a/vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py b/vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py
+index 62b8b6f18..e3691bc2b 100644
+--- a/vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py
++++ b/vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py
+@@ -1,16 +1,13 @@
+ # SPDX-License-Identifier: Apache-2.0
+ # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
+-"""Ascend DiT kernels and weight preparation for MiniMax-H3-Image."""
++"""Ascend packed DiT attention for MiniMax-H3-Image."""
+
+ import torch
+-from torch import nn
+
+ from vllm_omni.diffusion.attention.backends.abstract import AttentionMetadata
+ from vllm_omni.diffusion.attention.backends.sdpa import SDPAImpl
+ from vllm_omni.diffusion.models.minimax_h3.minimax_h3_blocks import MiniMaxH3Attention
+
+-_FRACTAL_NZ = 29
+-
+
+ class _MiniMaxH3ImageNPUSDPA(SDPAImpl):
+     def forward_npu(
+@@ -49,26 +46,3 @@ class _MiniMaxH3ImageNPUSDPA(SDPAImpl):
+
+ class MiniMaxH3ImageNPUAttention(MiniMaxH3Attention):
+     attention_impl_overrides = {"SDPA": _MiniMaxH3ImageNPUSDPA}
+-
+-
+-@torch.no_grad()
+-def prepare_image_dit_weights(blocks: nn.ModuleList) -> None:
+-    import torch_npu
+-
+-    previous = torch_npu._C._npu_getOption("ALLOW_INTERNAL_FORMAT") != b"disable"
+-    if not previous:
+-        torch.npu.config.allow_internal_format = True
+-    try:
+-        for block in blocks:
+-            for projection in (block.attn.qkv_proj, block.mlp.fc1, block.mlp.fc2):
+-                weight = projection.weight
+-                if weight.dtype != torch.bfloat16 or weight.device.type != "npu":
+-                    raise ValueError("Ascend NZ layout requires resident BF16 DiT projection weights")
+-                if torch_npu.get_npu_format(weight) == _FRACTAL_NZ:
+-                    continue
+-                weight.data = torch_npu.npu_format_cast(weight.detach(), _FRACTAL_NZ)
+-                if torch_npu.get_npu_format(weight) != _FRACTAL_NZ:
+-                    raise RuntimeError("Could not prepare the DiT projection in FRACTAL_NZ")
+-    finally:
+-        if not previous:
+-            torch.npu.config.allow_internal_format = False
+diff --git a/vllm_omni/platforms/npu/models/minimax_h3_image_vae.py b/vllm_omni/platforms/npu/models/minimax_h3_image_vae.py
+deleted file mode 100644
+index 78acfb9a6..000000000
+--- a/vllm_omni/platforms/npu/models/minimax_h3_image_vae.py
++++ /dev/null
+@@ -1,143 +0,0 @@
+-# SPDX-License-Identifier: Apache-2.0
+-# SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
+-"""Exact fused VAE tile blending for MiniMax-H3-Image on Ascend."""
+-
+-import math
+-from collections.abc import Sequence
+-
+-import torch
+-from vllm.triton_utils import tl, triton
+-
+-
+-@triton.jit
+-def _assemble(
+-    tiles,
+-    out,
+-    starts_y,
+-    starts_x,
+-    old_y,
+-    old_x,
+-    weights_ay,
+-    weights_by,
+-    weights_ax,
+-    weights_bx,
+-    ny: tl.constexpr,
+-    nx: tl.constexpr,
+-    d: tl.constexpr,
+-    th: tl.constexpr,
+-    tw: tl.constexpr,
+-    height: tl.constexpr,
+-    width: tl.constexpr,
+-    block_rows: tl.constexpr,
+-    block_cols: tl.constexpr,
+-):
+-    row_blocks: tl.constexpr = triton.cdiv(th, block_rows)
+-    for job in range(tl.program_id(0), ny * nx * d * row_blocks, tl.num_programs(0)):
+-        tile = job // (d * row_blocks)
+-        channel = job // row_blocks % d
+-        row = (job % row_blocks) * block_rows + tl.arange(0, block_rows)
+-        col = tl.arange(0, block_cols)
+-        yi, xi = tile // nx, tile % nx
+-        gy = tl.load(starts_y + yi)
+-        gx = tl.load(starts_x + xi)
+-        ey = tl.load(starts_y + yi + 1)
+-        ex = tl.load(starts_x + xi + 1)
+-        oy = tl.load(old_y + yi)
+-        ox = tl.load(old_x + xi)
+-        y, x = row[:, None], col[None, :]
+-        valid = (row < ey - gy)[:, None] & (col < ex - gx)[None, :]
+-        from_y = valid & (y < oy)
+-        from_x = valid & (x < ox)
+-        item_stride: tl.constexpr = d * th * tw
+-        center = (tile * d + channel) * th * tw + y * tw + x
+-        raw = tl.load(tiles + center, mask=valid, other=0).to(tl.float32)
+-        above = tl.load(tiles + center - nx * item_stride + (th - oy) * tw, mask=from_y, other=0).to(tl.float32)
+-        left = tl.load(tiles + center - item_stride + tw - ox, mask=from_x, other=0).to(tl.float32)
+-        awy = tl.load(weights_ay + yi * th + row, mask=row < th, other=0).to(tl.float32)[:, None]
+-        bwy = tl.load(weights_by + yi * th + row, mask=row < th, other=0).to(tl.float32)[:, None]
+-        awx = tl.load(weights_ax + xi * tw + col, mask=col < tw, other=0).to(tl.float32)[None, :]
+-        bwx = tl.load(weights_bx + xi * tw + col, mask=col < tw, other=0).to(tl.float32)[None, :]
+-        ty: tl.constexpr = tiles.dtype.element_ty
+-        top_term = (above * awy).to(ty).to(tl.float32)
+-        raw_term = (raw * bwy).to(ty).to(tl.float32)
+-        vertical = (top_term + raw_term).to(ty).to(tl.float32)
+-        value = tl.where(from_y, vertical, raw)
+-        left_term = (left * awx).to(ty).to(tl.float32)
+-        center_term = (value * bwx).to(ty).to(tl.float32)
+-        horizontal = (left_term + center_term).to(ty).to(tl.float32)
+-        result = tl.where(from_x, horizontal, value)
+-        offset = (channel * height + gy + y) * width + gx + x
+-        tl.store(out + offset, result, mask=valid)
+-
+-
+-def _make_axis(
+-    starts: list[int], length: int, tile_size: int, overlaps: Sequence[int], dtype: torch.dtype, device: torch.device
+-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+-    previous = [0, *overlaps]
+-    wb = torch.zeros(len(starts), tile_size, device=device, dtype=dtype)
+-    for index, overlap in enumerate(previous):
+-        if overlap:
+-            wb[index, :overlap] = torch.arange(overlap, device=device, dtype=dtype) / overlap
+-    wa = 1 - wb
+-    return (
+-        torch.tensor([*starts, length], device=device, dtype=torch.int32),
+-        torch.tensor(previous, device=device, dtype=torch.int32),
+-        wa,
+-        wb,
+-    )
+-
+-
+-def _axis_geometry(tile_size: int, overlaps: Sequence[int]) -> tuple[list[int], int]:
+-    origins = [0]
+-    for overlap in overlaps:
+-        origins.append(origins[-1] + tile_size - overlap)
+-    return origins, origins[-1] + tile_size
+-
+-
+-def assemble_image_vae_tiles(
+-    rows: list[list[torch.Tensor]], y_overlap: Sequence[int], x_overlap: Sequence[int]
+-) -> torch.Tensor:
+-    first = rows[0][0]
+-    th, tw = first.shape[-2:]
+-    dtype, device = first.dtype, first.device
+-    if len(rows) == len(rows[0]) == 1:
+-        return first
+-    if (
+-        device.type != "npu"
+-        or dtype not in (torch.bfloat16, torch.float32)
+-        or any(tile.shape != first.shape for row in rows for tile in row)
+-    ):
+-        from vllm_omni.diffusion.models.minimax_h3.image_vae import _assemble_tiles
+-
+-        return _assemble_tiles(rows, y_overlap, x_overlap)
+-    channels = math.prod(first.shape[:-2])
+-    ys, height = _axis_geometry(th, y_overlap)
+-    xs, width = _axis_geometry(tw, x_overlap)
+-    starts_y, old_y, wa_y, wb_y = _make_axis(ys, height, th, y_overlap, dtype, device)
+-    starts_x, old_x, wa_x, wb_x = _make_axis(xs, width, tw, x_overlap, dtype, device)
+-    stack = torch.stack([item for row in rows for item in row])
+-    output = first.new_empty((*first.shape[:-2], height, width))
+-    _assemble[(24,)](
+-        stack,
+-        output,
+-        starts_y,
+-        starts_x,
+-        old_y,
+-        old_x,
+-        wa_y,
+-        wb_y,
+-        wa_x,
+-        wb_x,
+-        len(ys),
+-        len(xs),
+-        channels,
+-        th,
+-        tw,
+-        height,
+-        width,
+-        16 if th >= 64 else 4,
+-        triton.next_power_of_2(tw),
+-        num_warps=8,
+-        enable_fp_fusion=False,
+-    )
+-    return output

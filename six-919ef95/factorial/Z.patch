@@ -1,0 +1,92 @@
+diff --git a/tests/platforms/npu/test_minimax_h3_image_kernels.py b/tests/platforms/npu/test_minimax_h3_image_kernels.py
+--- a/tests/platforms/npu/test_minimax_h3_image_kernels.py
++++ b/tests/platforms/npu/test_minimax_h3_image_kernels.py
+@@ -40,3 +55,25 @@ def test_image_resize_matches_pillow():
+     expected = minimax_h3_resize_image_output(pixels, 123, 85)
+     actual = minimax_h3_resize_image_output(pixels.to("npu"), 123, 85, resize_on_npu=True)
+     assert torch.equal(actual.cpu(), expected)
++
++
++def test_projection_layout_is_idempotent():
++    import torch_npu
++
++    from vllm_omni.platforms.npu.models.minimax_h3_image_kernels import prepare_image_dit_weights
++
++    block = torch.nn.Module()
++    block.attn = torch.nn.Module()
++    block.mlp = torch.nn.Module()
++    block.attn.qkv_proj = torch.nn.Linear(128, 384, bias=False)
++    block.mlp.fc1 = torch.nn.Linear(128, 512, bias=False)
++    block.mlp.fc2 = torch.nn.Linear(512, 128, bias=False)
++    blocks = torch.nn.ModuleList([block]).to("npu", torch.bfloat16)
++    expected = [weight.detach().cpu() for weight in blocks.parameters()]
++    prepare_image_dit_weights(blocks)
++    pointers = [weight.data_ptr() for weight in blocks.parameters()]
++    prepare_image_dit_weights(blocks)
++    for weight, original, pointer in zip(blocks.parameters(), expected, pointers):
++        assert torch_npu.get_npu_format(weight) == 29
++        assert weight.data_ptr() == pointer
++        assert torch.equal(weight.detach().cpu(), original)
+diff --git a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+--- a/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
++++ b/vllm_omni/diffusion/models/minimax_h3/pipeline_minimax_h3_image.py
+@@ -652,6 +656,10 @@ class MiniMaxH3ImagePipeline(
+
+     def post_load_weights(self) -> None:
+         self.transformer.post_load_weights()
++        if self._use_ascend_image_fast_paths:
++            from vllm_omni.platforms.npu.models.minimax_h3_image_kernels import prepare_image_dit_weights
++
++            prepare_image_dit_weights(self.transformer.blocks)
+         if self._online_adaln and not self.transformer.adaln_cache._online_tensor_files:
+             self.transformer.adaln_cache.bind_online_checkpoint(
+                 self.model_root / "transformer", num_layers=self.transformer.arch.num_layers
+diff --git a/vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py b/vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py
+index e3691bc2b..62b8b6f18 100644
+--- a/vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py
++++ b/vllm_omni/platforms/npu/models/minimax_h3_image_kernels.py
+@@ -1,13 +1,16 @@
+ # SPDX-License-Identifier: Apache-2.0
+ # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
+-"""Ascend packed DiT attention for MiniMax-H3-Image."""
++"""Ascend DiT kernels and weight preparation for MiniMax-H3-Image."""
+
+ import torch
++from torch import nn
+
+ from vllm_omni.diffusion.attention.backends.abstract import AttentionMetadata
+ from vllm_omni.diffusion.attention.backends.sdpa import SDPAImpl
+ from vllm_omni.diffusion.models.minimax_h3.minimax_h3_blocks import MiniMaxH3Attention
+
++_FRACTAL_NZ = 29
++
+
+ class _MiniMaxH3ImageNPUSDPA(SDPAImpl):
+     def forward_npu(
+@@ -46,3 +49,26 @@ class _MiniMaxH3ImageNPUSDPA(SDPAImpl):
+
+ class MiniMaxH3ImageNPUAttention(MiniMaxH3Attention):
+     attention_impl_overrides = {"SDPA": _MiniMaxH3ImageNPUSDPA}
++
++
++@torch.no_grad()
++def prepare_image_dit_weights(blocks: nn.ModuleList) -> None:
++    import torch_npu
++
++    previous = torch_npu._C._npu_getOption("ALLOW_INTERNAL_FORMAT") != b"disable"
++    if not previous:
++        torch.npu.config.allow_internal_format = True
++    try:
++        for block in blocks:
++            for projection in (block.attn.qkv_proj, block.mlp.fc1, block.mlp.fc2):
++                weight = projection.weight
++                if weight.dtype != torch.bfloat16 or weight.device.type != "npu":
++                    raise ValueError("Ascend NZ layout requires resident BF16 DiT projection weights")
++                if torch_npu.get_npu_format(weight) == _FRACTAL_NZ:
++                    continue
++                weight.data = torch_npu.npu_format_cast(weight.detach(), _FRACTAL_NZ)
++                if torch_npu.get_npu_format(weight) != _FRACTAL_NZ:
++                    raise RuntimeError("Could not prepare the DiT projection in FRACTAL_NZ")
++    finally:
++        if not previous:
++            torch.npu.config.allow_internal_format = False
