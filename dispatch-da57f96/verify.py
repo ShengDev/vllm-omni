@@ -2,10 +2,13 @@
 """Recompute 4x Ascend H3 Image HTTP, engine, memory and parity results offline."""
 
 import csv
+import hashlib
 import json
 import math
 from pathlib import Path
 from statistics import geometric_mean, median
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 COMMITS = dict(
@@ -171,4 +174,10 @@ if __name__ == "__main__":
         assert [s["case"] for s in report["requests"]] == CASES[1:]
     for x, y in zip(previous["requests"], current["requests"], strict=True):
         assert all(x[k] == y[k] for k in ("case", "size", "seed", "rgb_sha256", "png_sha256"))
+        sample = ROOT / "checks" / (x["case"] + ".warmup.png")
+        assert hashlib.sha256(sample.read_bytes()).hexdigest() == x["png_sha256"]
+        with Image.open(sample) as im:
+            assert im.format == "PNG" and im.mode == "RGB" and not im.info
+            assert im.size == tuple(map(int, x["size"].split("x")))
+            assert hashlib.sha256(im.tobytes()).hexdigest() == x["rgb_sha256"]
         print("One device", x["case"], "RGB and PNG match")

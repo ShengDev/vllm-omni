@@ -21,6 +21,8 @@ The server counters in each `metrics.ndjson` are cumulative. With concurrency on
 
 ## One device
 
+Model-generated outputs for regression checks, stored once for both revisions. [1024² generation](checks/t2i_1024.warmup.png) · [2048² edit](checks/edit_2048.warmup.png)
+
 [Single-device records](checks/single.json) compare the previous PR head `6bbc2cd` (same runtime package as `d19325f`) to `da57f96` on Ascend 910B1. The two services ran independently. Both used layerwise DiT and text encoder offload and a single VAE stream. Each made one 1024² generation and one 2048² edit request. Both produced identical RGB bytes and PNG files between revisions. First-use timings are recorded only for diagnostics. Two-device and eight-device selection was tested with mocked constructors only.
 
 Use the four-device command below for each checkout with `--num-gpus 1`, omit the three parallel-size arguments and set `npu_vae_tile_streams` to 1. Add `--diffusion-offload-config '{"mode":"layer","components":["dit","text_encoder"]}'`. Send only the first request of each of the two workloads above.
@@ -44,7 +46,7 @@ python -m vllm_omni.entrypoints.cli.main serve "$MODEL_PATH" --omni \
 
 Run the [sampler](../d19325f/sample_hbm.sh) in parallel and use a fresh client output directory per run. From this evidence directory, use `python client9.py --url "http://127.0.0.1:$PORT" --model-path "$MODEL_PATH" --out "$OUT"`.
 
-For the archived records use Python 3.10+ with assertions enabled. Run `python verify.py`. The actual RGB comparisons ran on the test machine. The scripts recheck the recorded hashes, request order and timing summaries.
+For the archived records use Python 3.10+ with Pillow installed and assertions enabled. Run `python verify.py`. The actual RGB comparisons ran on the test machine. The scripts recheck the recorded hashes, request order and timing summaries.
 
 ## Regression checks
 
