@@ -1,0 +1,48 @@
+A124 peak 60778 n 9
+median http=11332.46 engine=10400.19 execution=10226.50 outside=904.17 post=77.51 queue=0.68
+mean http=11331.58 engine=10416.75 execution=10230.85 outside=914.83 post=86.16 queue=0.67
+B124 peak 60152 n 9
+median http=10950.07 engine=10288.03 execution=10047.04 outside=710.83 post=72.39 queue=0.85
+mean http=10984.42 engine=10279.11 execution=10050.97 outside=705.31 post=77.34 queue=0.92
+A126 peak 60778 n 9
+median http=11009.67 engine=10373.56 execution=10217.85 outside=660.37 post=60.03 queue=0.68
+mean http=11043.50 engine=10379.30 execution=10218.18 outside=664.21 post=65.26 queue=0.73
+B126 peak 60155 n 9
+median http=11001.51 engine=10325.11 execution=10086.63 outside=713.39 post=67.65 queue=0.77
+mean http=11025.04 engine=10319.05 execution=10090.96 outside=705.99 post=76.03 queue=0.99
+A127 peak 60142 n 19
+median http=11191.49 engine=10244.99 execution=10041.65 outside=954.54 before_headers=744.14 after_headers=203.69 post=75.49 queue=0.91
+mean http=11183.70 engine=10245.05 execution=10043.19 outside=938.65 before_headers=733.95 after_headers=204.70 post=84.44 queue=1.00
+B127 peak 60171 n 19
+median http=11167.30 engine=10294.92 execution=10064.66 outside=858.21 before_headers=666.65 after_headers=193.31 post=85.21 queue=0.81
+mean http=11140.67 engine=10291.57 execution=10074.94 outside=849.10 before_headers=650.91 after_headers=198.20 post=93.81 queue=0.96
+A124 B124 9
+http 11.33246 10.95007 +382.4ms +3.37% mean_delta=+347.2ms
+engine 10.40019 10.28803 +112.2ms +1.08% mean_delta=+137.6ms
+execution 10.22650 10.04704 +179.5ms +1.75% mean_delta=+179.9ms
+outside 0.90417 0.71083 +193.3ms +21.38% mean_delta=+209.5ms
+A126 B126 9
+http 11.00967 11.00151 +8.2ms +0.07% mean_delta=+18.5ms
+engine 10.37356 10.32511 +48.4ms +0.47% mean_delta=+60.2ms
+execution 10.21785 10.08663 +131.2ms +1.28% mean_delta=+127.2ms
+outside 0.66037 0.71339 -53.0ms -8.03% mean_delta=-41.8ms
+A127 B127 9
+http 11.21067 11.23398 -23.3ms -0.21% mean_delta=-74.9ms
+engine 10.25174 10.30909 -57.4ms -0.56% mean_delta=-63.8ms
+execution 10.04453 10.08921 -44.7ms -0.44% mean_delta=-38.7ms
+outside 0.95830 0.90891 +49.4ms +5.15% mean_delta=-11.1ms
+before_headers 0.75460 0.70451 +50.1ms +6.64% mean_delta=-12.3ms
+after_headers 0.20224 0.19796 +4.3ms +2.12% mean_delta=+1.2ms
+A127 B127 19
+http 11.19149 11.16730 +24.2ms +0.22% mean_delta=+43.0ms
+engine 10.24499 10.29492 -49.9ms -0.49% mean_delta=-46.5ms
+execution 10.04165 10.06466 -23.0ms -0.23% mean_delta=-31.8ms
+outside 0.95454 0.85821 +96.3ms +10.09% mean_delta=+89.5ms
+before_headers 0.74414 0.66665 +77.5ms +10.41% mean_delta=+83.0ms
+after_headers 0.20369 0.19331 +10.4ms +5.10% mean_delta=+6.5ms
+A127 http q1/q2/q3 11.15055 11.19149 11.24458 first9 last10 11.21067 11.17106
+A127 engine q1/q2/q3 10.22018 10.24499 10.25756 first9 last10 10.25174 10.23261
+A127 execution q1/q2/q3 10.02923 10.04165 10.05601 first9 last10 10.04453 10.04105
+B127 http q1/q2/q3 10.99504 11.1673 11.23398 first9 last10 11.23398 11.02199
+B127 engine q1/q2/q3 10.24384 10.29492 10.32202 first9 last10 10.30909 10.26883
+B127 execution q1/q2/q3 10.05505 10.06466 10.09498 first9 last10 10.08921 10.06297
