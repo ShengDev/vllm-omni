@@ -1,0 +1,20 @@
+OK tile torch.bfloat16 256 0 0 triton
+OK tile torch.bfloat16 256 16 32 triton
+OK tile torch.bfloat16 257 16 32 fallback
+OK tile torch.bfloat16 384 16 32 fallback
+OK tile torch.bfloat16 512 16 32 fallback
+OK tile torch.bfloat16 256 -1 32 fallback
+OK tile torch.bfloat16 256 256 32 fallback
+OK tile torch.bfloat16 256 16 257 fallback
+OK tile torch.float32 256 0 0 triton
+OK tile torch.float32 256 16 32 triton
+OK tile torch.float32 257 16 32 fallback
+OK tile torch.float32 384 16 32 fallback
+OK tile torch.float32 512 16 32 fallback
+OK tile torch.float32 256 -1 32 fallback
+OK tile torch.float32 256 256 32 fallback
+OK tile torch.float32 256 16 257 fallback
+OK NZ wrapper, CPU, missing weight and unknown setting
+OK NZ restores disabled setting after failed cast
+OK edit reports both failures, reuses worker and propagates text-only failure
+OK complete
