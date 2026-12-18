@@ -1,0 +1,62 @@
+[
+  {
+    "revision": "6bbc2cd40230a8eb94c7a6e2ecf454a785429a8f",
+    "model": "Ascend910B1",
+    "flags": {
+      "diffusion-offload-config": "{\"mode\":\"layer\",\"components\":[\"dit\",\"text_encoder\"]}",
+      "additional-config": "{\"npu_vae_tile_graph\": true, \"npu_vae_tile_streams\": 1, \"npu_vae_encoder_precision\": \"fp32\"}",
+      "num-gpus": "1",
+      "diffusion-attention-backend": "TORCH_SDPA"
+    },
+    "exit": 0,
+    "vae_triton_selected": false,
+    "requests": [
+      {
+        "case": "t2i_1024",
+        "size": "1024x1024",
+        "seed": 42,
+        "latency_s": 27.09455508319661,
+        "rgb_sha256": "2a219688485c972af0dccf3aabb72cc2e6c6d2db5b1ce98c395e171f189892fb",
+        "png_sha256": "99e1856311fd4027cc6fbf1017fd676efe8311bc33cec27b39d8de89ccfffcf0"
+      },
+      {
+        "case": "edit_2048",
+        "size": "2048x2048",
+        "seed": 1234,
+        "latency_s": 25.256015124265105,
+        "rgb_sha256": "91087ce9a93fdc36d774c0e4694db838cf32ab9708c5bf34c6c6b850f346de4d",
+        "png_sha256": "3d356144bac17cca06cb9ac1cd2381e79093818600b347ab6185b0b38b718a97"
+      }
+    ]
+  },
+  {
+    "revision": "da57f962559a95c012a9da871ae4f869d6500ed2",
+    "model": "Ascend910B1",
+    "flags": {
+      "diffusion-offload-config": "{\"mode\":\"layer\",\"components\":[\"dit\",\"text_encoder\"]}",
+      "additional-config": "{\"npu_vae_tile_graph\": true, \"npu_vae_tile_streams\": 1, \"npu_vae_encoder_precision\": \"fp32\"}",
+      "num-gpus": "1",
+      "diffusion-attention-backend": "TORCH_SDPA"
+    },
+    "exit": 0,
+    "vae_triton_selected": true,
+    "requests": [
+      {
+        "case": "t2i_1024",
+        "size": "1024x1024",
+        "seed": 42,
+        "latency_s": 25.232222360093147,
+        "rgb_sha256": "2a219688485c972af0dccf3aabb72cc2e6c6d2db5b1ce98c395e171f189892fb",
+        "png_sha256": "99e1856311fd4027cc6fbf1017fd676efe8311bc33cec27b39d8de89ccfffcf0"
+      },
+      {
+        "case": "edit_2048",
+        "size": "2048x2048",
+        "seed": 1234,
+        "latency_s": 25.704069886822253,
+        "rgb_sha256": "91087ce9a93fdc36d774c0e4694db838cf32ab9708c5bf34c6c6b850f346de4d",
+        "png_sha256": "3d356144bac17cca06cb9ac1cd2381e79093818600b347ab6185b0b38b718a97"
+      }
+    ]
+  }
+]
