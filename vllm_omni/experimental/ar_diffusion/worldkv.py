@@ -21,6 +21,13 @@ import psutil
 import torch
 from vllm.logger import init_logger
 
+from vllm_omni.experimental.ar_diffusion.loopsync import (
+    LoopSyncConfig,
+    LoopSyncStats,
+    apply_hf_temporal_rope_shift,
+    loopsync_partitioned_attention,
+)
+
 logger = init_logger(__name__)
 
 
@@ -56,6 +63,7 @@ class WorldKVConfig:
     # Process-wide cap on the bank_bytes reserved by live memories; None uses
     # the host's physical memory.
     host_bank_limit_bytes: int | None = None
+    loopsync: LoopSyncConfig | None = None
 
     def __post_init__(self) -> None:
         # Values come from untyped YAML, so check each field's type first and
@@ -108,7 +116,11 @@ class WorldKVConfig:
             raise ValueError("model_config.worldkv must be a mapping")
         # Dataclass construction rejects unknown keys; __post_init__ validates
         # each untyped configuration value before it reaches model execution.
-        config = cls(**{"window_frames": window_frames, "sink_frames": sink_frames, **value})  # type: ignore[arg-type]
+        parsed = {"window_frames": window_frames, "sink_frames": sink_frames, **value}
+        loopsync_raw = parsed.get("loopsync")
+        if isinstance(loopsync_raw, Mapping):
+            parsed["loopsync"] = LoopSyncConfig.parse(loopsync_raw)
+        config = cls(**parsed)  # type: ignore[arg-type]
         config.validate_chunk_frames(chunk_frames)
         return config
 
@@ -304,6 +316,8 @@ class WorldKV:
         self._retrieval_frames = 0
         self._device_retrieved: dict[int, tuple[MemoryRows, ...]] = {}
         self._assembly: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
+        self._spans: dict[int, tuple[int, int, int, int]] = {}
+        self.loopsync_stats = LoopSyncStats()
         self._prefetch_stream: torch.Stream | None = None
         self._prefetch_ready: dict[int, torch.Event] = {}
         self._active = False
@@ -351,6 +365,7 @@ class WorldKV:
         self._prefetch_ready.clear()
         self._device_retrieved.clear()
         self._assembly.clear()
+        self._spans.clear()
 
     def _retrieved_rows(self, layer: int, device: torch.device) -> tuple[MemoryRows, ...]:
         if layer not in self._device_retrieved:
@@ -435,7 +450,16 @@ class WorldKV:
         ]
         if not candidates:
             return ()
+        ls_cfg = self.config.loopsync
+        if ls_cfg is not None and ls_cfg.earliest_first:
+            candidates.sort(key=lambda chunk: chunk.start)
         distances = camera_distances(self.pose, torch.stack([chunk.pose for chunk in candidates]))
+        if ls_cfg is not None and ls_cfg.max_camera_distance is not None:
+            keep = [i for i, d in enumerate(distances.tolist()) if d <= ls_cfg.max_camera_distance]
+            if not keep:
+                return ()
+            candidates = [candidates[i] for i in keep]
+            distances = distances[keep]
         ranked = torch.argsort(distances, stable=True).tolist()
         budget = self.config.retrieval_frames * self.tokens_per_frame
         selected = []
@@ -765,20 +789,77 @@ class WorldKV:
             max(0, self.next_frame - tail_start) * self.tokens_per_frame,
         )
         keys, values = [previous.key[:, :sink_count]], [previous.value[:, :sink_count]]
-        for retrieved in self._retrieved_rows(layer, key.device):
-            keys.append(retrieved.key)
+        retrieved_count = 0
+        ls_cfg = self.config.loopsync
+        use_hf_rope = ls_cfg is not None and ls_cfg.enabled and ls_cfg.rope_realign and bool(self._retrieved)
+        target_cursor = (
+            self.next_frame - sum(chunk.frames for chunk in self._retrieved) if use_hf_rope else 0
+        )
+        for chunk, retrieved in zip(self._retrieved, self._retrieved_rows(layer, key.device)):
+            ret_key = retrieved.key
+            if use_hf_rope:
+                delta_t = target_cursor - chunk.start
+                target_cursor += chunk.frames
+                if delta_t != 0:
+                    ret_key = apply_hf_temporal_rope_shift(
+                        ret_key,
+                        delta_t,
+                        hf_pairs=ls_cfg.rope_hf_pairs,
+                        temporal_dim=ls_cfg.rope_temporal_dim,
+                        theta=ls_cfg.rope_theta,
+                    )
+            keys.append(ret_key)
             values.append(retrieved.value)
+            retrieved_count += retrieved.tokens
         if tail_count:
             keys.append(previous.key[:, -tail_count:])
             values.append(previous.value[:, -tail_count:])
         keys.append(key)
         values.append(value)
+        self._spans[layer] = (sink_count, retrieved_count, tail_count, key.shape[1])
         assembled = torch.cat(keys, 1), torch.cat(values, 1)
         if self.config.reuse_attention_kv:
             self._assembly[layer] = assembled
         return assembled
 
+    def loopsync_active(self, layer: int) -> bool:
+        ls_cfg = self.config.loopsync
+        if ls_cfg is None or not ls_cfg.enabled:
+            return False
+        span = self._spans.get(layer)
+        if span is None:
+            return False
+        _, retrieved_count, tail_count, _ = span
+        return retrieved_count > 0 and tail_count > 0
+
+    def loopsync_attention(
+        self,
+        layer: int,
+        query: torch.Tensor,
+        visible_key: torch.Tensor,
+        visible_value: torch.Tensor,
+        *,
+        softmax_scale: float,
+    ) -> torch.Tensor:
+        ls_cfg = self.config.loopsync
+        assert ls_cfg is not None
+        sink_count, retrieved_count, tail_count, _ = self._spans[layer]
+        return loopsync_partitioned_attention(
+            query,
+            visible_key,
+            visible_value,
+            sink_tokens=sink_count,
+            retrieved_tokens=retrieved_count,
+            tail_tokens=tail_count,
+            tokens_per_frame=self.tokens_per_frame,
+            softmax_scale=softmax_scale,
+            config=ls_cfg,
+            stats=self.loopsync_stats,
+        )
+
     def close(self) -> None:
+        if self.loopsync_stats.calls > 0:
+            print("LOOPSYNC_STATS:", self.loopsync_stats.summary(), flush=True)
         self._discard_bank_allocation()
         if self._stop_allocator is not None:
             self._stop_allocator()

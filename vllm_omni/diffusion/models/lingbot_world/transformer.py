@@ -535,7 +535,16 @@ class LingBotSelfAttention(nn.Module):
         if worldkv_layer is not None:
             memory, layer = worldkv_layer
             visible_key, visible_value = memory.assemble(layer, query, key, value)
-            output = self.attn(query, visible_key, visible_value)
+            if memory.loopsync_active(layer):
+                output = memory.loopsync_attention(
+                    layer,
+                    query,
+                    visible_key,
+                    visible_value,
+                    softmax_scale=self.head_dim**-0.5,
+                )
+            else:
+                output = self.attn(query, visible_key, visible_value)
         elif isinstance(cache, ARDiffusionPagedLayerInputs):
             if query.shape[0] != 1:
                 raise RuntimeError("LingBot AR-Diffusion paged attention requires batch_size=1.")
